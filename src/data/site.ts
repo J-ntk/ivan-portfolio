@@ -7,6 +7,8 @@ export const site = {
   phone: '+30 697 028 4525',
   phoneHref: '+306970284525',
   whatsapp: 'https://wa.me/306970284525',
+  telegram: 'https://t.me/Jntk0420',
+  telegramHandle: 'Jntk0420',
   github: 'https://github.com/J-ntk',
   githubHandle: 'J-ntk',
   url: 'https://ivandutca.vercel.app',

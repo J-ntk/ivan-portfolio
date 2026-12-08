@@ -75,7 +75,7 @@ export default function FeaturedWork() {
         {featured.map((p, i) => (
           <article
             key={p.slug}
-            className="group relative flex shrink-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface min-[900px]:h-[62svh] min-[900px]:w-[min(66vw,980px)] min-[900px]:flex-row"
+            className="glass group relative flex shrink-0 flex-col overflow-hidden rounded-[32px] min-[900px]:h-[62svh] min-[900px]:w-[min(66vw,980px)] min-[900px]:flex-row"
           >
             <div data-card-media className="relative aspect-[16/10] overflow-hidden min-[900px]:aspect-auto min-[900px]:w-[58%]">
               <ProjectCover project={p} />

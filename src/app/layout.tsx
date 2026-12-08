@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import Footer from '@/components/Footer';
+import GlassPointer from '@/components/GlassPointer';
 import Nav from '@/components/Nav';
 import SmoothScroll from '@/components/SmoothScroll';
 import { site } from '@/data/site';
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
         <SmoothScroll />
+        <GlassPointer />
         <Nav />
         <main id="main">{children}</main>
         <Footer />

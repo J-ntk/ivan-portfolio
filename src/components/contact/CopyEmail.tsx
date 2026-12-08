@@ -16,7 +16,7 @@ export default function CopyEmail({ email }: { email: string }) {
           setCopied(false);
         }
       }}
-      className="min-h-11 rounded-lg border border-line-2 px-3 text-sm text-muted transition-colors hover:border-ink hover:text-ink"
+      className="glass press min-h-11 rounded-full px-4 text-sm text-muted hover:text-ink"
     >
       {copied ? 'Copied' : 'Copy'}
     </button>

@@ -38,6 +38,11 @@ export default function Footer() {
               </a>
             </li>
             <li>
+              <a className="hover:text-accent-2" href={site.telegram} target="_blank" rel="noreferrer">
+                Telegram @{site.telegramHandle}
+              </a>
+            </li>
+            <li>
               <a className="hover:text-accent-2" href={site.github} target="_blank" rel="noreferrer">
                 GitHub
               </a>

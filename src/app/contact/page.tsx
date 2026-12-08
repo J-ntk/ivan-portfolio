@@ -13,6 +13,7 @@ const channels = [
   { label: 'Email', value: site.email, href: `mailto:${site.email}`, copy: true },
   { label: 'Phone', value: site.phone, href: `tel:${site.phoneHref}` },
   { label: 'WhatsApp', value: 'Message me', href: site.whatsapp, external: true },
+  { label: 'Telegram', value: `@${site.telegramHandle}`, href: site.telegram, external: true },
   { label: 'GitHub', value: `@${site.githubHandle}`, href: site.github, external: true },
 ];
 

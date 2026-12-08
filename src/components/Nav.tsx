@@ -15,6 +15,23 @@ export default function Nav() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const overlay = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [pill, setPill] = useState({ left: 0, width: 0 });
+
+  // slide the glass pill under the active link, like an iOS segmented control
+  useEffect(() => {
+    const place = () => {
+      const a = listRef.current?.querySelector<HTMLElement>('[data-active]');
+      setPill(a ? { left: a.offsetLeft, width: a.offsetWidth } : { left: 0, width: 0 });
+    };
+    const id = requestAnimationFrame(place);
+    window.addEventListener('resize', place);
+    document.fonts?.ready.then(place);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener('resize', place);
+    };
+  }, [pathname]);
 
   // hide the bar when scrolling down, show it when scrolling up
   useEffect(() => {
@@ -57,8 +74,8 @@ export default function Nav() {
       >
         <div className="container-x pt-4">
           <nav
-            className={`flex items-center justify-between gap-4 rounded-2xl border px-4 py-3 transition-colors duration-300 sm:px-5 ${
-              scrolled || open ? 'border-line bg-bg/75 backdrop-blur-xl' : 'border-transparent bg-transparent'
+            className={`glass flex items-center justify-between gap-4 rounded-full py-2 pl-3 pr-2 transition-[background-color,box-shadow] duration-300 sm:pl-4 ${
+              scrolled || open ? '' : 'shadow-none'
             }`}
             aria-label="Main"
           >
@@ -74,21 +91,22 @@ export default function Nav() {
               <span className="font-display text-lg font-semibold">{site.name}</span>
             </Link>
 
-            <ul className="hidden items-center gap-1 md:flex">
+            <ul ref={listRef} className="relative hidden items-center gap-1 md:flex">
+              <span
+                aria-hidden
+                className="glass glass-light pointer-events-none absolute top-0 h-full rounded-full transition-[left,width] duration-500 [transition-timing-function:cubic-bezier(0.34,1.4,0.64,1)]"
+                style={{ left: pill.left, width: pill.width, opacity: pill.width ? 1 : 0 }}
+              />
               {nav.map((n) => (
                 <li key={n.href}>
                   <Link
                     href={n.href}
-                    className={`relative rounded-lg px-4 py-2.5 text-[15px] transition-colors ${
-                      isActive(n.href) ? 'text-ink' : 'text-muted hover:text-ink'
+                    data-active={isActive(n.href) || undefined}
+                    className={`relative z-10 block rounded-full px-4 py-2.5 text-[15px] transition-colors duration-300 ${
+                      isActive(n.href) ? 'text-bg' : 'text-muted hover:text-ink'
                     }`}
                   >
                     {n.label}
-                    <span
-                      className={`absolute inset-x-4 -bottom-0.5 h-px bg-accent transition-transform duration-300 ${
-                        isActive(n.href) ? 'scale-x-100' : 'scale-x-0'
-                      }`}
-                    />
                   </Link>
                 </li>
               ))}
@@ -96,14 +114,14 @@ export default function Nav() {
 
             <Link
               href="/contact"
-              className="hidden rounded-xl bg-ink px-4 py-2.5 text-[15px] font-medium text-bg transition hover:bg-accent hover:text-white md:inline-flex"
+              className="glass glass-tint press hidden rounded-full px-5 py-2.5 text-[15px] font-medium md:inline-flex"
             >
               Start a project
             </Link>
 
             <button
               type="button"
-              className="relative grid h-11 w-11 place-items-center rounded-xl border border-line md:hidden"
+              className="glass press relative grid h-11 w-11 place-items-center rounded-full md:hidden"
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? 'Close menu' : 'Open menu'}
@@ -123,7 +141,7 @@ export default function Nav() {
       <div
         id="mobile-menu"
         ref={overlay}
-        className={`fixed inset-0 z-40 bg-bg/95 backdrop-blur-xl transition-opacity duration-300 md:hidden ${
+        className={`fixed inset-0 z-40 bg-bg/55 backdrop-blur-2xl backdrop-saturate-150 transition-opacity duration-300 md:hidden ${
           open ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
@@ -151,6 +169,9 @@ export default function Nav() {
             </a>
             <a className="block" href={`tel:${site.phoneHref}`}>
               {site.phone}
+            </a>
+            <a className="block" href={site.telegram} target="_blank" rel="noreferrer">
+              Telegram @{site.telegramHandle}
             </a>
           </div>
         </div>

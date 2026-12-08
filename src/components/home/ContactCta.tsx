@@ -16,7 +16,7 @@ export default function ContactCta() {
           <Magnet padding={80} magnetStrength={3}>
             <Link
               href="/contact"
-              className="inline-flex min-h-14 items-center gap-2 rounded-2xl bg-accent px-8 text-lg font-medium text-white transition-colors hover:bg-ink hover:text-bg"
+              className="glass glass-tint press inline-flex min-h-14 items-center gap-2 rounded-full px-8 text-lg font-medium"
             >
               Get in contact <span aria-hidden>→</span>
             </Link>

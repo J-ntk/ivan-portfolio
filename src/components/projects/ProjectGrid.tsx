@@ -30,7 +30,7 @@ export default function ProjectGrid() {
 
   return (
     <>
-      <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+      <div className="glass mb-10 inline-flex max-w-full flex-wrap gap-1 rounded-[28px] p-1.5" role="group" aria-label="Filter projects">
         {categories
           .filter((c) => count(c) > 0)
           .map((c) => (
@@ -39,8 +39,8 @@ export default function ProjectGrid() {
               type="button"
               aria-pressed={filter === c}
               onClick={() => setFilter(c)}
-              className={`min-h-11 rounded-full border px-4 text-[15px] transition-colors ${
-                filter === c ? 'border-accent bg-accent text-white' : 'border-line-2 text-muted hover:border-ink hover:text-ink'
+              className={`press min-h-11 rounded-full border px-4 text-[15px] ${
+                filter === c ? 'glass glass-light' : 'border-transparent text-muted hover:text-ink'
               }`}
             >
               {c} <span className="ml-1 opacity-60">{count(c)}</span>
@@ -51,7 +51,7 @@ export default function ProjectGrid() {
       <div ref={grid} className="grid gap-6 md:grid-cols-2">
         {shown.map((p) => (
           <div key={p.slug} data-card>
-            <SpotlightCard className="group h-full overflow-hidden rounded-3xl" spotlightColor={`${p.accent}33`}>
+            <SpotlightCard className="glass group h-full overflow-hidden rounded-[32px]" spotlightColor={`${p.accent}33`} style={{ '--spotlight-card-surface': 'rgb(255 255 255 / 0.035)', '--spotlight-card-shadow': 'inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35)' } as React.CSSProperties}>
               <div className="relative z-10 flex h-full flex-col">
                 <div className="relative aspect-[16/10] overflow-hidden border-b border-line">
                   <ProjectCover project={p} />

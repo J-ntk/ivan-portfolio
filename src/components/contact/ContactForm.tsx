@@ -50,7 +50,7 @@ export default function ContactForm() {
 
   if (status === 'sent') {
     return (
-      <div className="rounded-3xl border border-line bg-surface p-8 md:p-10" role="status">
+      <div className="glass rounded-[32px] p-8 md:p-10" role="status">
         <p className="font-display text-3xl font-semibold">Thanks, your message is on its way.</p>
         <p className="mt-3 text-muted">I’ll reply to the email you gave, usually within one working day.</p>
         <button type="button" onClick={() => setStatus('idle')} className="mt-6 min-h-11 text-accent-2 hover:text-ink">
@@ -61,10 +61,10 @@ export default function ContactForm() {
   }
 
   const field =
-    'w-full rounded-xl border border-line-2 bg-bg px-4 py-3.5 text-base text-ink placeholder:text-muted/60 transition-colors focus:border-accent focus:outline-none';
+    'glass-field w-full rounded-2xl px-4 py-3.5 text-base text-ink placeholder:text-muted/60 transition-[border-color,box-shadow] focus:outline-none';
 
   return (
-    <form onSubmit={onSubmit} className="rounded-3xl border border-line bg-surface p-6 md:p-10" noValidate={false}>
+    <form onSubmit={onSubmit} className="glass rounded-[32px] p-6 md:p-10">
       <fieldset>
         <legend className="mb-3 text-sm text-muted">What do you need?</legend>
         <div className="flex flex-wrap gap-2">
@@ -74,8 +74,8 @@ export default function ContactForm() {
               type="button"
               aria-pressed={type === t}
               onClick={() => setType(t)}
-              className={`min-h-11 rounded-full border px-4 text-[15px] transition-colors ${
-                type === t ? 'border-accent bg-accent text-white' : 'border-line-2 text-muted hover:border-ink hover:text-ink'
+              className={`press min-h-11 rounded-full px-4 text-[15px] ${
+                type === t ? 'glass glass-tint' : 'glass text-muted hover:text-ink'
               }`}
             >
               {t}
@@ -131,7 +131,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={status === 'sending'}
-          className="inline-flex min-h-13 items-center gap-2 rounded-xl bg-accent px-7 py-3.5 text-base font-medium text-white transition-colors hover:bg-ink hover:text-bg disabled:opacity-60"
+          className="glass glass-tint press inline-flex min-h-13 items-center gap-2 rounded-full px-7 py-3.5 text-base font-medium disabled:opacity-60"
         >
           {status === 'sending' ? 'Sending…' : 'Send message'} <span aria-hidden>→</span>
         </button>

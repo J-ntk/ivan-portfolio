@@ -18,8 +18,9 @@ export default function Services() {
         {services.map((s, i) => (
           <div key={s.title} data-reveal>
             <SpotlightCard
-              className="h-full rounded-2xl border border-line p-7 md:p-9"
+              className="glass h-full rounded-[32px] p-7 md:p-9"
               spotlightColor="rgba(61, 123, 255, 0.22)"
+              style={{ '--spotlight-card-surface': 'rgb(255 255 255 / 0.035)', '--spotlight-card-shadow': 'inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35)' } as React.CSSProperties}
             >
               <div className="relative z-10 flex h-full flex-col">
                 <span className="font-mono text-sm text-accent-2">{String(i + 1).padStart(2, '0')}</span>

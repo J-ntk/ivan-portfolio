@@ -59,7 +59,10 @@ export const projects: Project[] = [
     tech: ['Next.js', 'Supabase', 'Tailwind', 'Stripe', 'Capacitor'],
     cover: 'daska',
     accent: '#3d7bff',
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/J-ntk/daska-app' }],
+    links: [
+      { label: 'daska.site', href: 'https://www.daska.site' },
+      { label: 'Source on GitHub', href: 'https://github.com/J-ntk/daska-app' },
+    ],
     featured: true,
   },
   {

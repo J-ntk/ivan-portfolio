@@ -28,7 +28,7 @@ export default function Hero() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-b from-transparent to-bg" />
 
       <div className="container-x flex min-h-[100svh] flex-col justify-end pb-14 pt-32 md:pb-20">
-        <div className="mb-6 inline-flex w-fit items-center gap-3 rounded-full border border-line bg-surface/70 px-4 py-2 text-sm backdrop-blur">
+        <div className="glass mb-6 inline-flex w-fit items-center gap-3 rounded-full px-4 py-2 text-sm">
           <span className="relative flex h-2.5 w-2.5">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-ok" />
@@ -74,7 +74,7 @@ export default function Hero() {
               <Magnet padding={60} magnetStrength={3}>
                 <Link
                   href="/projects"
-                  className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-6 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+                  className="glass glass-light press inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium"
                 >
                   View projects <span aria-hidden>→</span>
                 </Link>
@@ -82,7 +82,7 @@ export default function Hero() {
               <Magnet padding={60} magnetStrength={3}>
                 <Link
                   href="/contact"
-                  className="inline-flex min-h-12 items-center rounded-xl border border-line-2 px-6 font-medium transition-colors hover:border-ink"
+                  className="glass press inline-flex min-h-12 items-center rounded-full px-6 font-medium"
                 >
                   Get in contact
                 </Link>
@@ -90,13 +90,13 @@ export default function Hero() {
             </div>
           </div>
 
-          <dl className="grid grid-cols-3 overflow-hidden rounded-2xl border border-line bg-surface/70 backdrop-blur">
+          <dl className="glass grid grid-cols-3 overflow-hidden rounded-3xl">
             {[
               [String(shipped), 'projects shown'],
               [site.location, 'based in'],
               ['Next.js', 'main stack'],
             ].map(([v, l]) => (
-              <div key={l} className="flex flex-col-reverse border-r border-line p-4 last:border-r-0 sm:p-5">
+              <div key={l} className="flex flex-col-reverse border-r border-white/10 p-4 last:border-r-0 sm:p-5">
                 <dt className="mt-1 text-xs text-muted sm:text-sm">{l}</dt>
                 <dd className="font-display text-xl font-semibold sm:text-3xl">{v}</dd>
               </div>

@@ -39,12 +39,12 @@ export default function ProjectsPage() {
       </section>
 
       <section className="container-x pb-24">
-        <div className="rounded-3xl border border-line p-6 md:p-10" data-reveal>
+        <div className="glass rounded-[32px] p-6 md:p-10" data-reveal>
           <h2 className="font-display text-2xl font-semibold">Have a project in mind?</h2>
           <p className="mt-2 text-muted">Tell me what you want to build and I’ll come back with ideas and a plan.</p>
           <Link
             href="/contact"
-            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-xl bg-ink px-6 font-medium text-bg transition-colors hover:bg-accent hover:text-white"
+            className="glass glass-light press mt-8 inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium"
           >
             Start your project <span aria-hidden>→</span>
           </Link>
