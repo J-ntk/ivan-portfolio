@@ -7,10 +7,8 @@ export type CoverKind =
   | 'easyway'
   | 'msgr'
   | 'dj'
-  | 'karas'
-  | 'hadan'
-  | 'jnt'
-  | 'calc';
+  | 'karas';
+
 
 export interface Project {
   slug: string;
@@ -151,44 +149,6 @@ export const projects: Project[] = [
     cover: 'karas',
     accent: '#2bb3e6',
     links: [{ label: 'karasrestaurant.store', href: 'https://karasrestaurant.store' }],
-  },
-  {
-    slug: 'hadan',
-    name: 'HADAN',
-    year: '2025',
-    category: 'Website',
-    summary:
-      'A launch store for a streetwear brand, built around a countdown to the next drop, product promotions and a newsletter signup.',
-    highlights: ['Drop countdown', 'Product promotions', 'Newsletter signup'],
-    tech: ['Framer', 'E-commerce'],
-    cover: 'hadan',
-    accent: '#f2f2f2',
-    links: [{ label: 'hadan.store', href: 'https://hadan.store' }],
-  },
-  {
-    slug: 'jnt',
-    name: 'JNT Web Solutions',
-    year: '2025',
-    category: 'Website',
-    summary:
-      'The site for JNT, my web studio: websites, e-commerce, e-portfolios and landing pages for small businesses and freelancers.',
-    highlights: ['Services and portfolio', 'Live chat widget', 'Links to client work'],
-    tech: ['Framer'],
-    cover: 'jnt',
-    accent: '#3d7bff',
-    links: [{ label: 'johnsnetwork.site', href: 'https://johnsnetwork.site' }],
-  },
-  {
-    slug: 'smart-calculator',
-    name: 'Smart Calculator',
-    year: '2026',
-    category: 'Automation',
-    summary: 'A command-line calculator in Python with powers, roots, error handling and a saved history.',
-    highlights: ['Modular structure', 'Calculation history'],
-    tech: ['Python'],
-    cover: 'calc',
-    accent: '#f5c542',
-    links: [{ label: 'Source on GitHub', href: 'https://github.com/J-ntk/Smart_Calculator' }],
   },
 ];
 
