@@ -33,3 +33,34 @@ export const webhookSecret = () =>
     .update(`webhook:${process.env.TELEGRAM_BOT_TOKEN ?? ''}`)
     .digest('hex')
     .slice(0, 48);
+
+const DOTS = ['🟢', '🔵', '🟣', '🟠', '🔴', '🟡', '🟤'];
+export const metaKey = (id: string) => `meta:${id}`;
+export const LAST_CHAT = 'last:chat';
+
+/** Saves the visitor's name (when they give it) and remembers this chat as the latest one. */
+export async function touchChat(id: string, name?: string) {
+  const cmds: (string | number)[][] = [
+    ['SET', LAST_CHAT, id, 'EX', KEEP],
+    ['EXPIRE', metaKey(id), KEEP],
+  ];
+  if (name) cmds.unshift(['HSET', metaKey(id), 'name', name]);
+  await redis(...cmds);
+}
+
+/**
+ * How a client appears in Telegram: a colour dot that stays the same for them, their name
+ * (or "Visitor") and a tappable hashtag that lists all of their messages.
+ */
+export async function clientLabel(id: string) {
+  const [name] = await redis<string | null>(['HGET', metaKey(id), 'name']);
+  const code = shortCode(id).slice(0, 4);
+  const dot = DOTS[parseInt(id.slice(0, 6), 36) % DOTS.length];
+  const shown = name || 'Visitor';
+  const tagName =
+    shown
+      .replace(/[^\p{L}\p{N}]+/gu, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 24) || 'Visitor';
+  return { dot, name: shown, tag: `#${tagName}_${code}`, title: `${dot} ${shown}` };
+}

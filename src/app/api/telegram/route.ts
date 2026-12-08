@@ -1,6 +1,6 @@
-import { addMessage, linkTelegram, tgKey, webhookSecret } from '@/lib/chat';
+import { addMessage, clientLabel, KEEP, LAST_CHAT, linkTelegram, tgKey, webhookSecret } from '@/lib/chat';
 import { redis, redisReady } from '@/lib/redis';
-import { sendTelegram } from '@/lib/telegram';
+import { sendTelegram, tgEscape } from '@/lib/telegram';
 
 async function replyTo(chatId: number, text: string) {
   const base = process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org';
@@ -48,19 +48,9 @@ export async function POST(request: Request) {
     return Response.json({ ok: true });
   }
 
-  if (!msg.reply_to_message) {
-    if (msg.text?.startsWith('/start')) {
-      await sendTelegram('👋 Your website chat is connected. Visitor messages arrive here. Reply to one to answer.');
-    } else {
-      await sendTelegram('↩️ To answer a visitor, swipe left on their message and reply to it.');
-    }
-    return Response.json({ ok: true });
-  }
-
-  const [chatId] = await redis<string | null>(['GET', tgKey(msg.reply_to_message.message_id)]);
-  if (!chatId) {
+  if (msg.text?.startsWith('/start')) {
     await sendTelegram(
-      '⚠️ I couldn’t match this reply to a website chat. Contact-form messages can’t be answered here: reply by email instead.',
+      '👋 Your website chat is connected. Visitor messages arrive here.\nJust type to answer the latest client, or swipe left on an older message to answer that client.',
     );
     return Response.json({ ok: true });
   }
@@ -68,8 +58,31 @@ export async function POST(request: Request) {
     await sendTelegram('⚠️ Only text replies reach the website chat.');
     return Response.json({ ok: true });
   }
+
+  // swiped reply: answer that client. Plain message: answer whoever wrote last.
+  let chatId: string | null = null;
+  if (msg.reply_to_message) {
+    [chatId] = await redis<string | null>(['GET', tgKey(msg.reply_to_message.message_id)]);
+    if (!chatId) {
+      await sendTelegram('⚠️ That message isn’t from a website chat (contact-form messages are answered by email).');
+      return Response.json({ ok: true });
+    }
+  } else {
+    [chatId] = await redis<string | null>(['GET', LAST_CHAT]);
+    if (!chatId) {
+      await sendTelegram('No website chats yet. Visitor messages will appear here.');
+      return Response.json({ ok: true });
+    }
+  }
+
   await addMessage(chatId, { role: 'ivan', text: msg.text.slice(0, 2000), at: Date.now() });
-  // replying to your own reply also works
-  await linkTelegram(msg.message_id, chatId);
+  await linkTelegram(msg.message_id, chatId); // replying to your own reply also works
+
+  // say who it went to, only when that changes, so the chat stays quiet
+  const [prev] = await redis<string | null>(['GET', 'last:answered'], ['SET', 'last:answered', chatId, 'EX', KEEP]);
+  if (prev !== chatId) {
+    const who = await clientLabel(chatId);
+    await sendTelegram(`↪️ Sent to ${tgEscape(who.title)} ${tgEscape(who.tag)}`);
+  }
   return Response.json({ ok: true });
 }

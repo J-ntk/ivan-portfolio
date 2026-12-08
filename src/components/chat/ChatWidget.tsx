@@ -9,7 +9,14 @@ type Msg = { role: 'visitor' | 'ivan' | 'bot'; text: string; at: number; pending
 type Mode = 'live' | 'lead';
 type Lead = { step: number; answers: string[]; done: boolean };
 
-const LS = { id: 'chatId', mode: 'chatMode', lead: 'chatLead', seen: 'chatSeen', nudged: 'chatNudged' };
+const LS = {
+  name: 'chatName',
+  id: 'chatId',
+  mode: 'chatMode',
+  lead: 'chatLead',
+  seen: 'chatSeen',
+  nudged: 'chatNudged',
+};
 const read = <T,>(k: string, fallback: T): T => {
   try {
     const v = localStorage.getItem(k);
@@ -48,11 +55,13 @@ export default function ChatWidget() {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [seen, setSeen] = useState(0);
+  const [name, setName] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
   const [mode, setMode] = useState<Mode | null>(null);
   const [lead, setLead] = useState<Lead>({ step: 0, answers: [], done: false });
   const list = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const count = useRef(0);
+  const latest = useRef(0); // only the newest poll may update the list
 
   // is the chat set up, and is Ivan within working hours?
   useEffect(() => {
@@ -62,32 +71,43 @@ export default function ChatWidget() {
         setMode(read<Mode | null>(LS.mode, null));
         setLead(read<Lead>(LS.lead, { step: 0, answers: [], done: false }));
         setSeen(read<number>(LS.seen, 0));
+        setName(read<string>(LS.name, ''));
         setStatus(s);
       })
       .catch(() => setStatus({ enabled: false, online: false }));
   }, []);
 
-  const poll = useCallback(async () => {
+  // fetches the whole conversation and replaces the list, so overlapping checks can never skip a reply
+  const poll = useCallback(async (dropPending = false) => {
     const id = read<string | null>(LS.id, null);
     if (!id) return;
+    const ticket = ++latest.current;
     try {
-      const r = await fetch(`/api/chat?id=${id}&after=${count.current}`, { cache: 'no-store' });
-      if (!r.ok) return;
-      const { messages: fresh } = (await r.json()) as { messages: Msg[] };
-      if (!fresh.length) return;
-      count.current += fresh.length;
-      setMessages((m) => [...m.filter((x) => !x.pending), ...fresh]);
+      const r = await fetch(`/api/chat?id=${id}&t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok || ticket !== latest.current) return;
+      const { messages: all } = (await r.json()) as { messages: Msg[] };
+      if (ticket !== latest.current) return;
+      setMessages((m) => [...all, ...(dropPending ? [] : m.filter((x) => x.pending))]);
     } catch {
       /* offline for a moment: try again on the next tick */
     }
   }, []);
 
-  // load history, then check for replies: often while open, rarely while closed
+  // load history, then check for replies: every 3 s while open, every 30 s while closed,
+  // and straight away when the visitor comes back to the tab (phones pause timers in the background)
   useEffect(() => {
     if (!status?.enabled) return;
-    poll();
-    const iv = setInterval(poll, open ? 4000 : 30000);
-    return () => clearInterval(iv);
+    const tick = () => poll();
+    tick();
+    const iv = setInterval(tick, open ? 3000 : 30000);
+    const onBack = () => document.visibilityState === 'visible' && tick();
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('focus', onBack);
+    };
   }, [status, open, poll]);
 
   // unread badge for replies that arrive while the chat is closed
@@ -104,7 +124,7 @@ export default function ChatWidget() {
   }, [messages, open]);
 
   useEffect(() => {
-    if (open) setTimeout(() => input.current?.focus({ preventScroll: true }), 300);
+    if (open) setTimeout(() => (input.current ?? document.getElementById('chat-name'))?.focus({ preventScroll: true }), 300);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && open) {
         setOpen(false);
@@ -129,7 +149,7 @@ export default function ChatWidget() {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, lang, page: pathname, ...body }),
+      body: JSON.stringify({ id, lang, page: pathname, name, ...body }),
     });
     if (!r.ok) throw new Error(String(r.status));
   }
@@ -179,7 +199,7 @@ export default function ChatWidget() {
           await post({ text: c.keepContact, role: 'bot' });
         }
       }
-      await poll();
+      await poll(true);
     } catch {
       setMessages((m) => m.filter((x) => !x.pending));
       setText(msg);
@@ -192,13 +212,32 @@ export default function ChatWidget() {
     send(text);
   };
 
-  const intro: Msg[] =
-    activeMode === 'lead'
+  // the name comes first, so the after-hours questions start at "how can Ivan reach you"
+  const startChat = (e: FormEvent) => {
+    e.preventDefault();
+    const n = nameDraft.trim().slice(0, 40);
+    if (!n) return;
+    setName(n);
+    write(LS.name, n);
+    if (!mode) {
+      setMode(activeMode);
+      write(LS.mode, activeMode);
+    }
+    if (activeMode === 'lead' && lead.step === 0) {
+      const next = { step: 1, answers: [n], done: false };
+      setLead(next);
+      write(LS.lead, next);
+    }
+  };
+
+  const intro: Msg[] = !name
+    ? []
+    : activeMode === 'lead'
       ? [
           { role: 'bot', text: c.away, at: 0 },
-          { role: 'bot', text: c.questions[0], at: 0 },
+          { role: 'bot', text: c.questions[1], at: 0 },
         ]
-      : [{ role: 'bot', text: c.hello, at: 0 }];
+      : [{ role: 'bot', text: c.hello.replace('{name}', name), at: 0 }];
 
   return (
     <>
@@ -231,73 +270,119 @@ export default function ChatWidget() {
           </button>
         </div>
 
-        <div
-          ref={list}
-          data-lenis-prevent
-          className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4"
-          aria-live="polite"
-        >
-          {[...intro, ...messages].map((m, i) => (
-            <div key={i} className={`flex ${m.role === 'visitor' ? 'justify-end' : 'justify-start'}`}>
-              <p
-                className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-snug ${
-                  m.role === 'visitor'
-                    ? 'rounded-br-md bg-ink text-bg'
-                    : m.role === 'ivan'
-                      ? 'chip-on rounded-bl-md'
-                      : 'rounded-bl-md bg-[var(--g-track)] text-ink/90'
-                } ${m.pending ? 'opacity-60' : ''}`}
-              >
-                {m.text}
-              </p>
+        {!name ? (
+          <form onSubmit={startChat} className="flex flex-1 flex-col justify-center gap-4 px-6 pb-8">
+            <label htmlFor="chat-name" className="font-display text-xl font-semibold">
+              {c.nameAsk}
+            </label>
+            <input
+              id="chat-name"
+              value={nameDraft}
+              maxLength={40}
+              autoComplete="given-name"
+              tabIndex={open ? 0 : -1}
+              onChange={(e) => setNameDraft(e.target.value)}
+              placeholder={c.namePh}
+              className="glass-field min-h-12 rounded-2xl px-4 text-base text-ink placeholder:text-muted/70 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!nameDraft.trim()}
+              tabIndex={open ? 0 : -1}
+              className="btn-white press h-12 justify-center px-6 disabled:opacity-50"
+            >
+              {c.start}
+            </button>
+          </form>
+        ) : (
+          <>
+            <div
+              ref={list}
+              data-lenis-prevent
+              className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 py-4"
+              aria-live="polite"
+            >
+              {[...intro, ...messages].map((m, i, all) => {
+                const first = i === 0 || all[i - 1].role !== m.role;
+                const mine = m.role === 'visitor';
+                return (
+                  <div
+                    key={i}
+                    className={`flex flex-col ${mine ? 'items-end' : 'items-start'} ${first && i > 0 ? 'pt-2' : ''}`}
+                  >
+                    {first && (
+                      <span
+                        className={`mb-1 flex items-center gap-1.5 px-1 text-xs text-muted ${mine ? 'flex-row-reverse' : ''}`}
+                      >
+                        {m.role === 'ivan' && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src="/logo.svg" alt="" width={22} height={16} className="h-4 w-[22px]" />
+                        )}
+                        {mine ? c.you : m.role === 'ivan' ? c.ivan : c.assistant}
+                      </span>
+                    )}
+                    <p
+                      className={`max-w-[85%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-[15px] leading-snug ${
+                        mine
+                          ? 'rounded-br-md bg-ink text-bg'
+                          : m.role === 'ivan'
+                            ? 'chip-on rounded-bl-md'
+                            : 'rounded-bl-md bg-[var(--g-track)] text-ink/90'
+                      } ${m.pending ? 'opacity-60' : ''}`}
+                    >
+                      {m.text}
+                    </p>
+                  </div>
+                );
+              })}
+              {choices && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {choices.map((o) => (
+                    <button
+                      key={o}
+                      type="button"
+                      tabIndex={open ? 0 : -1}
+                      onClick={() => send(o)}
+                      className="lens press min-h-10 rounded-full px-3.5 text-sm"
+                    >
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
-          ))}
-          {choices && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {choices.map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  tabIndex={open ? 0 : -1}
-                  onClick={() => send(o)}
-                  className="lens press min-h-10 rounded-full px-3.5 text-sm"
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
 
-        {error && <p className="px-4 pb-1 text-sm text-red-400">{error}</p>}
-        <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-[var(--g-border)] p-3">
-          <textarea
-            ref={input}
-            rows={1}
-            value={text}
-            maxLength={1000}
-            tabIndex={open ? 0 : -1}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                send(text);
-              }
-            }}
-            placeholder={c.placeholder}
-            aria-label={c.placeholder}
-            className="glass-field max-h-32 min-h-11 flex-1 resize-none rounded-[22px] px-4 py-2.5 text-base text-ink placeholder:text-muted/70 focus:outline-none"
-          />
-          <button
-            type="submit"
-            tabIndex={open ? 0 : -1}
-            aria-label={c.send}
-            disabled={!text.trim()}
-            className="btn-orb press h-11 w-11 shrink-0 justify-center! disabled:opacity-40"
-          >
-            ↑
-          </button>
-        </form>
+            {error && <p className="px-4 pb-1 text-sm text-red-400">{error}</p>}
+            <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-[var(--g-border)] p-3">
+              <textarea
+                ref={input}
+                rows={1}
+                value={text}
+                maxLength={1000}
+                tabIndex={open ? 0 : -1}
+                onChange={(e) => setText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    send(text);
+                  }
+                }}
+                placeholder={c.placeholder}
+                aria-label={c.placeholder}
+                className="glass-field max-h-32 min-h-11 flex-1 resize-none rounded-[22px] px-4 py-2.5 text-base text-ink placeholder:text-muted/70 focus:outline-none"
+              />
+              <button
+                type="submit"
+                tabIndex={open ? 0 : -1}
+                aria-label={c.send}
+                disabled={!text.trim()}
+                className="btn-orb press h-11 w-11 shrink-0 justify-center! disabled:opacity-40"
+              >
+                ↑
+              </button>
+            </form>
+          </>
+        )}
       </div>
 
       <button

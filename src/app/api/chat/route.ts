@@ -1,4 +1,4 @@
-import { addMessage, chatKey, linkTelegram, shortCode, validId, type ChatMessage } from '@/lib/chat';
+import { addMessage, chatKey, clientLabel, linkTelegram, touchChat, validId, type ChatMessage } from '@/lib/chat';
 import { redis, redisReady } from '@/lib/redis';
 import { sendTelegram, telegramReady, tgEscape } from '@/lib/telegram';
 
@@ -23,6 +23,7 @@ type Body = {
   role?: 'visitor' | 'bot';
   forward?: boolean;
   lead?: Record<string, string>;
+  name?: string;
   lang?: string;
   page?: string;
 };
@@ -47,24 +48,24 @@ export async function POST(request: Request) {
   const [count] = await redis<number>(['INCR', hourKey], ['EXPIRE', hourKey, 3600]);
   if (count > 40) return Response.json({ error: 'Too many messages, please try again later.' }, { status: 429 });
 
-  const code = shortCode(id);
+  const name = clean(body.name, 40) || (body.lead ? clean(body.lead.Name, 40) : '');
+  if (name) await touchChat(id, name);
   const where = `${clean(body.lang, 5).toUpperCase() || 'EN'} · ${tgEscape(clean(body.page, 80) || '/')}`;
 
   if (body.lead) {
     const rows = Object.entries(body.lead)
       .slice(0, 8)
       .map(([k, v]) => `<b>${tgEscape(clean(k, 40))}:</b> ${tgEscape(clean(v, 600))}`);
+    const who = await clientLabel(id);
     const sent = await sendTelegram(
-      [
-        `🌙 <b>After-hours lead</b> · chat ${code}`,
-        where,
-        '',
-        ...rows,
-        '',
-        '<i>Reply to this message to answer in their chat.</i>',
-      ].join('\n'),
+      [`🌙 <b>After-hours lead</b> · ${tgEscape(who.title)}`, `${where} · ${tgEscape(who.tag)}`, '', ...rows].join(
+        '\n',
+      ),
     );
-    if (sent) await linkTelegram(sent.message_id, id);
+    if (sent) {
+      await linkTelegram(sent.message_id, id);
+      await touchChat(id);
+    }
     return Response.json({ ok: true });
   }
 
@@ -74,13 +75,13 @@ export async function POST(request: Request) {
   await addMessage(id, { role, text, at: Date.now() });
 
   if (role === 'visitor' && body.forward !== false) {
+    const who = await clientLabel(id);
     const sent = await sendTelegram(
-      [`💬 <b>Chat ${code}</b> · ${where}`, '', tgEscape(text), '', '<i>Reply to this message to answer.</i>'].join(
-        '\n',
-      ),
+      [`<b>${tgEscape(who.title)}</b> · ${where} · ${tgEscape(who.tag)}`, '', tgEscape(text)].join('\n'),
     );
     if (!sent) return Response.json({ error: 'Could not reach Telegram' }, { status: 502 });
     await linkTelegram(sent.message_id, id);
+    await touchChat(id);
   }
   return Response.json({ ok: true });
 }
