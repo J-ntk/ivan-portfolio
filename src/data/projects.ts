@@ -6,7 +6,6 @@ export type CoverKind =
   | 'clipforge'
   | 'easyway'
   | 'msgr'
-  | 'dj'
   | 'karas';
 
 
@@ -118,24 +117,6 @@ export const projects: Project[] = [
     accent: '#d9b66c',
     image: '/projects/msgr.jpg',
     links: [{ label: 'mystudygr.com', href: 'https://mystudygr.com' }],
-  },
-  {
-    slug: 'dj-dordje',
-    name: 'DJ Dordje',
-    year: '2026',
-    category: 'Website',
-    summary:
-      'A one-page site for a DJ and live vocalist in Athens with two sides: an elegant wedding theme and a dark club theme, picked by the visitor on arrival.',
-    highlights: [
-      'Two complete themes on one page',
-      'Video hero and a tracklist-style price list',
-      'Booking form and redirects from the old site',
-    ],
-    tech: ['HTML', 'CSS', 'JavaScript', 'Video'],
-    cover: 'dj',
-    accent: '#ff4a3d',
-    image: '/projects/dj-dordje.jpg',
-    links: [{ label: 'djdordje.com', href: 'https://djdordje.com' }],
   },
   {
     slug: 'karas',

@@ -63,9 +63,14 @@ export default function Nav() {
             aria-label="Main"
           >
             <Link href="/" className="group flex items-center gap-3" aria-label={`${site.name}, home`}>
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent font-display text-sm font-bold text-white transition-transform group-hover:rotate-6">
-                ID
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/logo.svg"
+                alt=""
+                width={60}
+                height={42}
+                className="h-[42px] w-[60px] transition-transform duration-500 group-hover:rotate-[-8deg]"
+              />
               <span className="font-display text-lg font-semibold">{site.name}</span>
             </Link>
 
