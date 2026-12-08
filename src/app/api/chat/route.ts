@@ -1,18 +1,27 @@
-import { addMessage, chatKey, clientLabel, linkTelegram, touchChat, validId, type ChatMessage } from '@/lib/chat';
+import {
+  addMessage,
+  chatKey,
+  clientLabel,
+  CREATED,
+  LEADS,
+  linkTelegram,
+  statusKeyboard,
+  touchChat,
+  validId,
+  type ChatMessage,
+} from '@/lib/chat';
 import { redis, redisReady } from '@/lib/redis';
 import { sendTelegram, telegramReady, tgEscape } from '@/lib/telegram';
 
 const ready = () => telegramReady() && redisReady();
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
-/** The visitor's conversation, from message number `after` onwards. */
+/** The visitor's whole conversation (chats are short, and reloading it all means no reply is ever skipped). */
 export async function GET(request: Request) {
   if (!ready()) return Response.json({ error: 'Chat is not set up' }, { status: 503 });
-  const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
-  const after = Math.max(0, Number(searchParams.get('after')) || 0);
+  const id = new URL(request.url).searchParams.get('id');
   if (!validId(id)) return Response.json({ error: 'Bad chat id' }, { status: 400 });
-  const [rows] = await redis<string[]>(['LRANGE', chatKey(id), after, -1]);
+  const [rows] = await redis<string[]>(['LRANGE', chatKey(id), 0, -1]);
   const messages = (rows ?? []).map((r) => JSON.parse(r) as ChatMessage);
   return Response.json({ messages }, { headers: { 'Cache-Control': 'no-store' } });
 }
@@ -49,23 +58,31 @@ export async function POST(request: Request) {
   if (count > 40) return Response.json({ error: 'Too many messages, please try again later.' }, { status: 429 });
 
   const name = clean(body.name, 40) || (body.lead ? clean(body.lead.Name, 40) : '');
-  if (name) await touchChat(id, name);
-  const where = `${clean(body.lang, 5).toUpperCase() || 'EN'} · ${tgEscape(clean(body.page, 80) || '/')}`;
+  const lang = clean(body.lang, 5).toLowerCase() || 'en';
+  const page = clean(body.page, 80) || '/';
+  const where = `${lang.toUpperCase()} · ${tgEscape(page)}`;
 
   if (body.lead) {
-    const rows = Object.entries(body.lead)
+    const l = body.lead;
+    await touchChat(id, {
+      name,
+      lang,
+      page,
+      contact: clean(l.Contact, 200),
+      needs: clean(l.Needs, 200),
+      budget: clean(l.Budget, 60),
+      notes: clean(l.Notes, 600),
+    });
+    await redis(['ZADD', LEADS, Date.now(), id]);
+    const rows = Object.entries(l)
       .slice(0, 8)
       .map(([k, v]) => `<b>${tgEscape(clean(k, 40))}:</b> ${tgEscape(clean(v, 600))}`);
     const who = await clientLabel(id);
     const sent = await sendTelegram(
-      [`🌙 <b>After-hours lead</b> · ${tgEscape(who.title)}`, `${where} · ${tgEscape(who.tag)}`, '', ...rows].join(
-        '\n',
-      ),
+      [`🌙 <b>After-hours lead</b> · ${tgEscape(who.title)}`, `${where} · ${tgEscape(who.tag)}`, '', ...rows].join('\n'),
+      { reply_markup: statusKeyboard(id) },
     );
-    if (sent) {
-      await linkTelegram(sent.message_id, id);
-      await touchChat(id);
-    }
+    if (sent) await linkTelegram(sent.message_id, id);
     return Response.json({ ok: true });
   }
 
@@ -73,15 +90,20 @@ export async function POST(request: Request) {
   if (!text) return Response.json({ error: 'Empty message' }, { status: 422 });
   const role = body.role === 'bot' ? 'bot' : 'visitor';
   await addMessage(id, { role, text, at: Date.now() });
+  if (role === 'bot') return Response.json({ ok: true });
 
-  if (role === 'visitor' && body.forward !== false) {
-    const who = await clientLabel(id);
-    const sent = await sendTelegram(
-      [`<b>${tgEscape(who.title)}</b> · ${where} · ${tgEscape(who.tag)}`, '', tgEscape(text)].join('\n'),
-    );
-    if (!sent) return Response.json({ error: 'Could not reach Telegram' }, { status: 502 });
-    await linkTelegram(sent.message_id, id);
-    await touchChat(id);
-  }
+  const forward = body.forward !== false;
+  const [seenBefore] = await redis<string | null>(['ZSCORE', CREATED, id]);
+  await touchChat(id, { name, lang, page, last: text.slice(0, 120), lastFrom: 'visitor' }, forward);
+  if (!forward) return Response.json({ ok: true });
+
+  const who = await clientLabel(id);
+  const sent = await sendTelegram(
+    [`<b>${tgEscape(who.title)}</b> · ${where} · ${tgEscape(who.tag)}`, '', tgEscape(text)].join('\n'),
+    // a brand-new client gets the open/status buttons on their first message
+    seenBefore ? {} : { reply_markup: statusKeyboard(id) },
+  );
+  if (!sent) return Response.json({ error: 'Could not reach Telegram' }, { status: 502 });
+  await linkTelegram(sent.message_id, id);
   return Response.json({ ok: true });
 }

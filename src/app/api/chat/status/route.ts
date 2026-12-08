@@ -7,7 +7,7 @@ import { telegramReady } from '@/lib/telegram';
 export async function GET() {
   await connection(); // read the settings at request time, never at build time
   return Response.json(
-    { enabled: telegramReady() && redisReady(), online: isOnline() },
+    { enabled: telegramReady() && redisReady(), online: await isOnline() },
     { headers: { 'Cache-Control': 'no-store' } },
   );
 }

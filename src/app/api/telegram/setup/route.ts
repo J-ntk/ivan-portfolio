@@ -1,3 +1,4 @@
+import { COMMANDS } from '@/lib/bot';
 import { webhookSecret } from '@/lib/chat';
 
 /**
@@ -21,14 +22,26 @@ export async function GET(request: Request) {
     body: JSON.stringify({
       url: `${origin}/api/telegram`,
       secret_token: webhookSecret(),
-      allowed_updates: ['message'],
+      allowed_updates: ['message', 'callback_query'],
     }),
   })
     .then((r) => r.json())
     .catch(() => null);
   if (!hook?.ok) return text([`Telegram refused the bot token: ${hook?.description ?? 'no answer'}`], 502);
 
-  const lines = [`1. Done: Telegram now delivers your replies to ${origin}`];
+  // the bot's menu button: /clients, /leads, /find...
+  const menu = await fetch(`${base}/bot${token}/setMyCommands`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ commands: COMMANDS }),
+  })
+    .then((r) => r.json())
+    .catch(() => null);
+
+  const lines = [
+    `1. Done: Telegram now delivers your replies and button taps to ${origin}`,
+    menu?.ok ? '   Done: the bot menu now lists /clients, /leads, /find, /stats, /away, /online, /auto.' : '   The bot menu could not be set, but commands still work when typed.',
+  ];
   if (!chatId) {
     lines.push('2. TELEGRAM_CHAT_ID is missing in Vercel. Message your bot, it will tell you your chat ID.');
     return text(lines, 503);
@@ -38,7 +51,7 @@ export async function GET(request: Request) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       chat_id: chatId,
-      text: '✅ Your website is connected. Contact form and chat messages will arrive here.',
+      text: '✅ Your website is connected. Contact form and chat messages will arrive here. Tap Menu or type /help to see the commands.',
     }),
   })
     .then((r) => r.json())
