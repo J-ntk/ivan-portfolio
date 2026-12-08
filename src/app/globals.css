@@ -306,6 +306,32 @@ html[data-theme='light'] .chip-on {
     inset 1.5px 1.5px 0.5px -0.5px var(--g-rim),
     0 0 0 4px rgb(61 123 255 / 0.2);
 }
+/* phones and tablets: the same glass, but a lighter blur that their GPUs redraw
+   smoothly while scrolling, and no lens bending (it redraws on every frame) */
+@media (hover: none), (pointer: coarse) {
+  .glass,
+  .refract .glass {
+    -webkit-backdrop-filter: blur(10px) saturate(170%);
+    backdrop-filter: blur(10px) saturate(170%);
+  }
+  .glass-bar,
+  .refract .glass-bar {
+    -webkit-backdrop-filter: blur(14px) saturate(180%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+  .refract .lens,
+  .refract .lens-soft {
+    backdrop-filter: blur(1px) saturate(160%) brightness(1.12);
+  }
+  .glass-field {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  /* the pointer highlight never shows on touch */
+  .glass::before {
+    display: none;
+  }
+}
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass {
     background: var(--surface);

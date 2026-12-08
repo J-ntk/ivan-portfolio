@@ -9,10 +9,25 @@ import SplitText from '@/components/bits/SplitText';
 import { projects } from '@/data/projects';
 import { site } from '@/data/site';
 import { usePrefs } from '@/i18n/prefs';
+import { useSyncExternalStore } from 'react';
+
+// phones and tablets: touch only, no hover
+const COARSE = '(hover: none), (pointer: coarse)';
+const useCoarse = () =>
+  useSyncExternalStore(
+    (cb) => {
+      const mq = window.matchMedia(COARSE);
+      mq.addEventListener('change', cb);
+      return () => mq.removeEventListener('change', cb);
+    },
+    () => window.matchMedia(COARSE).matches,
+    () => false,
+  );
 
 export default function Hero() {
   const shipped = projects.length;
   const { t, lang, theme } = usePrefs();
+  const coarse = useCoarse();
   const h = t.hero;
   return (
     <section className="relative isolate overflow-hidden">
@@ -25,6 +40,8 @@ export default function Hero() {
           proximity={140}
           shockRadius={220}
           shockStrength={4}
+          dpr={coarse ? 1 : undefined}
+          mouseInteraction={!coarse}
         />
       </div>
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_55%_at_70%_30%,rgba(61,123,255,0.18),transparent_70%)]" />

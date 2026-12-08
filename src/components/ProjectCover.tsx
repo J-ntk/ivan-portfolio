@@ -20,10 +20,15 @@ export default function ProjectCover({ project, priority = false }: { project: P
     () => {
       const el = root.current;
       if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // the side loops (stars, waves, lasers) are separate tweens: collect them all so
+      // nothing keeps running while the cover is off screen
+      const before = new Set(gsap.globalTimeline.getChildren(false, true, true));
       const tl = build(project.cover, el);
       if (!tl) return;
-      tl.pause();
-      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? tl.play() : tl.pause()), { threshold: 0.15 });
+      const all = gsap.globalTimeline.getChildren(false, true, true).filter((t) => !before.has(t));
+      const set = (on: boolean) => all.forEach((t) => t.paused(!on));
+      set(false);
+      const io = new IntersectionObserver(([e]) => set(e.isIntersecting), { threshold: 0.15 });
       io.observe(el);
       return () => io.disconnect();
     },
