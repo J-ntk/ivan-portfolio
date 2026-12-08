@@ -1,0 +1,56 @@
+import Link from 'next/link';
+import { nav, site } from '@/data/site';
+import Year from './Year';
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-line">
+      <div className="container-x grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p className="font-display text-2xl font-semibold">{site.name}</p>
+          <p className="mt-3 max-w-sm text-muted">
+            {site.role} in {site.location}. Websites, web apps, mobile apps and automation for businesses.
+          </p>
+        </div>
+        <div>
+          <p className="mb-3 text-sm text-muted">Pages</p>
+          <ul className="space-y-2">
+            {nav.map((n) => (
+              <li key={n.href}>
+                <Link className="hover:text-accent-2" href={n.href}>
+                  {n.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p className="mb-3 text-sm text-muted">Contact</p>
+          <ul className="space-y-2">
+            <li>
+              <a className="break-all hover:text-accent-2" href={`mailto:${site.email}`}>
+                {site.email}
+              </a>
+            </li>
+            <li>
+              <a className="whitespace-nowrap hover:text-accent-2" href={`tel:${site.phoneHref}`}>
+                {site.phone}
+              </a>
+            </li>
+            <li>
+              <a className="hover:text-accent-2" href={site.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="container-x flex flex-wrap justify-between gap-2 border-t border-line py-6 text-sm text-muted">
+        <span>
+          © <Year /> {site.name}
+        </span>
+        <span>Built with Next.js, GSAP and Lenis</span>
+      </div>
+    </footer>
+  );
+}

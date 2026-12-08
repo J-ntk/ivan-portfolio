@@ -1,0 +1,100 @@
+'use client';
+
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { useRef, useState } from 'react';
+import SpotlightCard from '@/components/bits/SpotlightCard';
+import ProjectCover from '@/components/ProjectCover';
+import { categories, projects, type Category } from '@/data/projects';
+
+gsap.registerPlugin(useGSAP);
+
+export default function ProjectGrid() {
+  const [filter, setFilter] = useState<'All' | Category>('All');
+  const grid = useRef<HTMLDivElement>(null);
+  const shown = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      gsap.fromTo(
+        '[data-card]',
+        { opacity: 0, y: 30 },
+        { opacity: 1, y: 0, duration: 0.7, stagger: 0.06, ease: 'power3.out' },
+      );
+    },
+    { dependencies: [filter], scope: grid, revertOnUpdate: true },
+  );
+
+  const count = (c: 'All' | Category) => (c === 'All' ? projects.length : projects.filter((p) => p.category === c).length);
+
+  return (
+    <>
+      <div className="mb-10 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+        {categories
+          .filter((c) => count(c) > 0)
+          .map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={filter === c}
+              onClick={() => setFilter(c)}
+              className={`min-h-11 rounded-full border px-4 text-[15px] transition-colors ${
+                filter === c ? 'border-accent bg-accent text-white' : 'border-line-2 text-muted hover:border-ink hover:text-ink'
+              }`}
+            >
+              {c} <span className="ml-1 opacity-60">{count(c)}</span>
+            </button>
+          ))}
+      </div>
+
+      <div ref={grid} className="grid gap-6 md:grid-cols-2">
+        {shown.map((p) => (
+          <div key={p.slug} data-card>
+            <SpotlightCard className="group h-full overflow-hidden rounded-3xl" spotlightColor={`${p.accent}33`}>
+              <div className="relative z-10 flex h-full flex-col">
+                <div className="relative aspect-[16/10] overflow-hidden border-b border-line">
+                  <ProjectCover project={p} />
+                </div>
+                <div className="flex flex-1 flex-col p-6 md:p-8">
+                  <div className="flex items-center justify-between gap-3 text-sm text-muted">
+                    <span>{p.category}</span>
+                    <span>{p.year}</span>
+                  </div>
+                  <h2 className="mt-3 font-display text-3xl font-semibold">{p.name}</h2>
+                  <p className="mt-3 text-muted">{p.summary}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {p.tech.map((t) => (
+                      <span key={t} className="rounded-full border border-line-2 px-3 py-1 text-xs text-ink/80">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-6">
+                    {p.links.map((l) => (
+                      <a
+                        key={l.href}
+                        href={l.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center gap-1.5 font-medium transition-colors hover:text-accent-2"
+                        style={{ color: p.accent === '#f2f2f2' ? undefined : p.accent }}
+                      >
+                        {l.label} <span aria-hidden>↗</span>
+                      </a>
+                    ))}
+                    {p.privateNote && (
+                      <span className="inline-flex min-h-11 items-center gap-2 text-sm text-muted">
+                        <span className="h-1.5 w-1.5 rounded-full bg-muted" /> {p.privateNote}, details on request
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </SpotlightCard>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
