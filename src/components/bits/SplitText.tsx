@@ -358,6 +358,8 @@ const SplitText = ({
         wordsClass: 'split-word',
         charsClass: 'split-char',
         reduceWhiteSpace: false,
+        // the animated copy is hidden from screen readers; a plain sr-only copy is rendered next to it
+        aria: 'hidden',
         onSplit: (self: GSAPSplitText) => {
           pieces = [self[unit], self.chars, self.words, self.lines].find(list => list.length) || [];
           movers = (mask && self.masks?.length === pieces.length ? self.masks : pieces) as HTMLElement[];
@@ -441,6 +443,7 @@ const SplitText = ({
     hoverEffect === 'none' && (from !== undefined || to !== undefined || effect === 'rise' || effect === 'fade');
 
   return (
+    <>
     <Tag
       key={text}
       ref={ref}
@@ -454,6 +457,8 @@ const SplitText = ({
     >
       {text}
     </Tag>
+    <span className="sr-only">{text}</span>
+    </>
   );
 };
 

@@ -24,6 +24,7 @@
   --g-spec: rgb(255 255 255 / 0.2);
   --g-track: rgb(0 0 0 / 0.28);
   --g-bar: rgb(10 12 18 / 0.55);
+  --g-panel: rgb(12 14 20 / 0.86);
 }
 
 html[data-theme='light'] {
@@ -47,6 +48,7 @@ html[data-theme='light'] {
   --g-fringe: 1;
   --g-track: rgb(10 13 20 / 0.07);
   --g-bar: rgb(250 251 254 / 0.6);
+  --g-panel: rgb(250 251 254 / 0.9);
   --g-shadow: 0 12px 32px rgb(20 30 60 / 0.12);
   --g-spec: rgb(255 255 255 / 0.9);
 }
@@ -225,6 +227,10 @@ select:focus-visible {
 }
 .refract .glass-bar {
   backdrop-filter: url(#lens-bar) blur(18px) saturate(200%) brightness(1.04);
+}
+/* chat window: nearly solid so messages stay readable over anything */
+.glass-panel {
+  background: linear-gradient(160deg, var(--g-top) 0%, transparent 40%), var(--g-panel);
 }
 /* a clear lens: toggle knobs, the active menu pill, selected chips */
 .lens {

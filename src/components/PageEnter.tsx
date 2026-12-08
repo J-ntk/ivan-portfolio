@@ -19,7 +19,7 @@ export default function PageEnter({ children }: { children: ReactNode }) {
         gsap.set(items, { opacity: 1, y: 0 });
         return;
       }
-      gsap.fromTo(scope.current, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity' });
+      gsap.fromTo(scope.current, { opacity: 0.01, y: 24 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity' });
       gsap.set(items, { y: 40 });
       ScrollTrigger.batch(items, {
         start: 'top 88%',

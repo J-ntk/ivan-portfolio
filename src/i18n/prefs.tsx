@@ -1,50 +1,58 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import { dict, type Dict, type Lang } from './dict';
+import { localePath, stripLocale } from './routing';
 
 export type Theme = 'dark' | 'light';
-type Prefs = { lang: Lang; theme: Theme };
 
-const SERVER: Prefs = { lang: 'en', theme: 'dark' };
-let state: Prefs | null = null;
-const listeners = new Set<() => void>();
+/* ---------- language: comes from the address (/, /ru, /el) ---------- */
+const LangContext = createContext<Lang>('en');
 
-function read(): Prefs {
-  if (state) return state;
-  const root = document.documentElement;
-  const lang = (root.lang as Lang) in dict ? (root.lang as Lang) : 'en';
-  const theme: Theme = root.dataset.theme === 'light' ? 'light' : 'dark';
-  state = { lang, theme };
-  return state;
+export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+  return <LangContext.Provider value={lang}>{children}</LangContext.Provider>;
 }
 
-function update(next: Partial<Prefs>) {
-  state = { ...read(), ...next };
-  const root = document.documentElement;
-  root.lang = state.lang;
-  root.dataset.theme = state.theme;
+/* ---------- theme: a tiny store on <html data-theme>, saved in localStorage ---------- */
+let theme: Theme | null = null;
+const listeners = new Set<() => void>();
+const readTheme = (): Theme => (theme ??= document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+function writeTheme(next: Theme) {
+  theme = next;
+  document.documentElement.dataset.theme = next;
   try {
-    localStorage.setItem('lang', state.lang);
-    localStorage.setItem('theme', state.theme);
+    localStorage.setItem('theme', next);
   } catch {
     /* storage may be blocked; the choice still applies for this visit */
   }
   listeners.forEach((l) => l());
 }
 
-const subscribe = (l: () => void) => {
-  listeners.add(l);
-  return () => listeners.delete(l);
-};
-
 export function usePrefs() {
-  const prefs = useSyncExternalStore(subscribe, read, () => SERVER);
+  const lang = useContext(LangContext);
+  const themeNow = useSyncExternalStore(subscribe, readTheme, () => 'dark' as Theme);
+  const router = useRouter();
+  const pathname = usePathname();
   return {
-    ...prefs,
-    t: dict[prefs.lang] as Dict,
-    setLang: (lang: Lang) => update({ lang }),
-    setTheme: (theme: Theme) => update({ theme }),
+    lang,
+    theme: themeNow,
+    t: dict[lang] as Dict,
+    /** turns an English path into this language's address */
+    href: (path: string) => localePath(lang, path),
+    setLang: (next: Lang) => {
+      try {
+        localStorage.setItem('lang', next);
+      } catch {
+        /* ignore */
+      }
+      router.push(localePath(next, stripLocale(pathname)), { scroll: false });
+    },
+    setTheme: writeTheme,
   };
 }
 

@@ -10,13 +10,14 @@ import LangSwitch from '@/components/ui/LangSwitch';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import { useDroplet } from '@/components/ui/useDroplet';
 import { site } from '@/data/site';
-import { useT } from '@/i18n/prefs';
+import { usePrefs } from '@/i18n/prefs';
+import { stripLocale } from '@/i18n/routing';
 
 gsap.registerPlugin(useGSAP);
 
 export default function Nav() {
-  const pathname = usePathname();
-  const t = useT();
+  const { t, href } = usePrefs();
+  const pathname = stripLocale(usePathname());
   const links = [
     { href: '/', label: t.nav.home },
     { href: '/projects', label: t.nav.projects },
@@ -104,7 +105,7 @@ export default function Nav() {
             }`}
             aria-label="Main"
           >
-            <Link href="/" className="group flex items-center gap-3" aria-label={`${site.name}, home`}>
+            <Link href={href('/')} className="group flex items-center gap-3" aria-label={`${site.name}, home`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/logo.svg"
@@ -130,7 +131,7 @@ export default function Nav() {
               {links.map((n) => (
                 <li key={n.href}>
                   <Link
-                    href={n.href}
+                    href={href(n.href)}
                     data-active={isActive(n.href) || undefined}
                     className={`relative z-10 block rounded-full px-4 py-2.5 text-[15px] transition-colors duration-300 ${
                       isActive(n.href) ? 'text-ink' : 'text-muted hover:text-ink'
@@ -182,7 +183,7 @@ export default function Nav() {
               <li key={n.href} className="overflow-hidden">
                 <Link
                   data-menu-link
-                  href={n.href}
+                  href={href(n.href)}
                   onClick={() => setOpen(false)}
                   className={`flex items-baseline gap-4 font-display text-[clamp(34px,11vw,48px)] font-semibold ${
                     isActive(n.href) ? 'text-ink' : 'text-muted'

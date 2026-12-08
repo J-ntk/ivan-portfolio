@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { site } from '@/data/site';
-import { useT } from '@/i18n/prefs';
+import { usePrefs } from '@/i18n/prefs';
 import Year from './Year';
 
 export default function Footer() {
-  const t = useT();
+  const { t, href } = usePrefs();
   const nav = [
     { href: '/', label: t.nav.home },
     { href: '/projects', label: t.nav.projects },
@@ -24,7 +24,7 @@ export default function Footer() {
           <ul className="space-y-2">
             {nav.map((n) => (
               <li key={n.href}>
-                <Link className="hover:text-accent-2" href={n.href}>
+                <Link className="hover:text-accent-2" href={href(n.href)}>
                   {n.label}
                 </Link>
               </li>
@@ -61,7 +61,12 @@ export default function Footer() {
         <span>
           © <Year /> {site.name}
         </span>
-        <span>{t.footer.built}</span>
+        <span className="flex flex-wrap gap-x-6 gap-y-2">
+          <Link className="hover:text-ink" href={href('/privacy')}>
+            {t.footer.privacy}
+          </Link>
+          <span>{t.footer.built}</span>
+        </span>
       </div>
     </footer>
   );

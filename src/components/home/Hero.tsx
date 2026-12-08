@@ -47,18 +47,21 @@ export default function Hero() {
         <h1 className="sr-only">
           {site.name}, {t.role}
         </h1>
-        <SplitText
-          text={site.name}
-          tag="p"
-          className="font-display text-[clamp(56px,13vw,200px)] font-bold leading-[0.9]"
-          textAlign="left"
-          splitType="chars"
-          delay={40}
-          duration={1.1}
-          trigger="load"
-          effect="rise"
-          mask
-        />
+        {/* the name is announced by the heading above, so screen readers skip the animated copy */}
+        <div aria-hidden>
+          <SplitText
+            text={site.name}
+            tag="p"
+            className="font-display text-[clamp(56px,13vw,200px)] font-bold leading-[0.9]"
+            textAlign="left"
+            splitType="chars"
+            delay={40}
+            duration={1.1}
+            trigger="load"
+            effect="rise"
+            mask
+          />
+        </div>
 
         <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end">
           <div>
@@ -97,9 +100,14 @@ export default function Hero() {
               [t.location, h.stats[1]],
               ['Next.js', h.stats[2]],
             ].map(([v, l]) => (
-              <div key={l} className="flex min-w-0 flex-col-reverse border-r border-[var(--g-border)] p-4 last:border-r-0 sm:p-5 md:p-3.5 lg:p-5">
+              <div
+                key={l}
+                className="flex min-w-0 flex-col-reverse border-r border-[var(--g-border)] p-4 last:border-r-0 sm:p-5 md:p-3.5 lg:p-5"
+              >
                 <dt className="mt-1 text-xs text-muted sm:text-sm">{l}</dt>
-                <dd className="font-display text-lg font-semibold sm:text-3xl md:text-xl lg:text-2xl xl:text-3xl">{v}</dd>
+                <dd className="font-display text-lg font-semibold sm:text-3xl md:text-xl lg:text-2xl xl:text-3xl">
+                  {v}
+                </dd>
               </div>
             ))}
           </dl>

@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePrefs } from '@/i18n/prefs';
 import type { ReactNode } from 'react';
 
 type Props = {
@@ -21,6 +24,7 @@ const sizes = {
 
 /** Liquid-white pill with a sliding arrow orb, or a clear glass pill. */
 export default function Btn({ children, href, size = 'md', variant = 'white', className = '', type = 'button', disabled, onClick, arrow = true }: Props) {
+  const { href: local } = usePrefs();
   const s = sizes[size];
   const base =
     variant === 'white'
@@ -47,7 +51,7 @@ export default function Btn({ children, href, size = 'md', variant = 'white', cl
         {inner}
       </a>
     ) : (
-      <Link href={href} className={cls}>
+      <Link href={local(href)} className={cls}>
         {inner}
       </Link>
     );

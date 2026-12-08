@@ -9,7 +9,6 @@ export type CoverKind =
   | 'karas'
   | 'catalyst';
 
-
 export interface Project {
   slug: string;
   name: string;
@@ -24,6 +23,9 @@ export interface Project {
   links: { label: string; href: string }[];
   privateNote?: string;
   featured?: boolean;
+  /** Case study extras. Shown only when filled in, with real facts from Ivan. */
+  challenge?: string;
+  results?: string[];
 }
 
 export const projects: Project[] = [
@@ -119,7 +121,7 @@ export const projects: Project[] = [
     tech: ['HTML', 'CSS', 'JavaScript', 'PHP', 'GitHub Actions'],
     cover: 'msgr',
     accent: '#d9b66c',
-    image: '/projects/msgr.jpg',
+    image: '/projects/msgr.webp',
     links: [{ label: 'mystudygr.com', href: 'https://mystudygr.com' }],
   },
   {
@@ -137,7 +139,7 @@ export const projects: Project[] = [
     tech: ['Next.js', 'Supabase', 'Admin panel', 'i18n'],
     cover: 'catalyst',
     accent: '#ff2a2a',
-    links: [],
+    links: [{ label: 'catalyst.show', href: 'https://www.catalyst.show' }],
   },
   {
     slug: 'karas',

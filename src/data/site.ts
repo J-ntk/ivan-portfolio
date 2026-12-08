@@ -11,7 +11,13 @@ export const site = {
   telegramHandle: 'Jntk0420',
   github: 'https://github.com/J-ntk',
   githubHandle: 'J-ntk',
-  url: 'https://ivandutca.vercel.app',
+  // Live address used for share links and the sitemap. On Vercel it follows the production
+  // domain automatically; NEXT_PUBLIC_SITE_URL overrides it if ever needed.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://ivandutca.vercel.app'),
   description:
     'Ivan Dutca is a full-stack developer in Greece who builds websites, web apps, mobile apps and automation tools for businesses.',
 };
