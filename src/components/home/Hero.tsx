@@ -67,11 +67,14 @@ export default function Hero() {
               <RotatingText
                 key={lang}
                 texts={h.words}
-                mainClassName="rounded-xl bg-accent px-3 py-1 text-white overflow-hidden"
+                highlight
+                highlightColor="#3d7bff"
+                mainClassName="!rounded-xl !px-3 !py-1 text-white"
+                splitLevelClassName="overflow-hidden pb-1"
                 staggerFrom="last"
                 staggerDuration={0.025}
                 rotationInterval={2400}
-                effect="slide"
+                effect="flip"
               />
               <span className="text-muted">{h.forBiz}</span>
             </div>
@@ -94,9 +97,9 @@ export default function Hero() {
               [t.location, h.stats[1]],
               ['Next.js', h.stats[2]],
             ].map(([v, l]) => (
-              <div key={l} className="flex flex-col-reverse border-r border-[var(--g-border)] p-4 last:border-r-0 sm:p-5">
+              <div key={l} className="flex min-w-0 flex-col-reverse border-r border-[var(--g-border)] p-4 last:border-r-0 sm:p-5 md:p-3.5 lg:p-5">
                 <dt className="mt-1 text-xs text-muted sm:text-sm">{l}</dt>
-                <dd className="font-display text-xl font-semibold sm:text-3xl md:text-2xl xl:text-3xl">{v}</dd>
+                <dd className="font-display text-lg font-semibold sm:text-3xl md:text-xl lg:text-2xl xl:text-3xl">{v}</dd>
               </div>
             ))}
           </dl>

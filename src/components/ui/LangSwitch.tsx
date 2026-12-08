@@ -36,7 +36,7 @@ export default function LangSwitch({ className = '', size = 'sm' }: { className?
       <span
         ref={knob}
         aria-hidden
-        className="lens pointer-events-none absolute z-20 top-[3px] bottom-[3px] rounded-full transition-[left,width] duration-[650ms] [transition-timing-function:cubic-bezier(0.34,1.5,0.64,1)]"
+        className="lens lens-soft pointer-events-none absolute z-20 top-[3px] bottom-[3px] rounded-full transition-[left,width] duration-[650ms] [transition-timing-function:cubic-bezier(0.34,1.5,0.64,1)]"
         style={{ left: box.left, width: box.width, opacity: box.width ? 1 : 0 }}
       />
       {languages.map((l, i) => {

@@ -120,7 +120,7 @@ export default function Nav() {
               <span
                 ref={pillRef}
                 aria-hidden
-                className="lens pointer-events-none absolute top-0 z-20 h-full rounded-full transition-[left,width] duration-[650ms] [transition-timing-function:cubic-bezier(0.34,1.5,0.64,1)]"
+                className="lens lens-soft pointer-events-none absolute top-0 z-20 h-full rounded-full transition-[left,width] duration-[650ms] [transition-timing-function:cubic-bezier(0.34,1.5,0.64,1)]"
                 style={{
                   left: pill.left,
                   width: pill.width,
@@ -184,7 +184,7 @@ export default function Nav() {
                   data-menu-link
                   href={n.href}
                   onClick={() => setOpen(false)}
-                  className={`flex items-baseline gap-4 font-display text-5xl font-semibold ${
+                  className={`flex items-baseline gap-4 font-display text-[clamp(34px,11vw,48px)] font-semibold ${
                     isActive(n.href) ? 'text-ink' : 'text-muted'
                   }`}
                 >

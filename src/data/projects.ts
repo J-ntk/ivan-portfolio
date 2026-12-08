@@ -39,7 +39,7 @@ export const projects: Project[] = [
       'AI facilitator that reflects patterns back and asks one question',
       'Built for iOS and Android',
     ],
-    tech: ['React Native', '3D', 'AI', 'iOS and Android'],
+    tech: ['React Native', '3D', 'AI', 'iOS', 'Android'],
     cover: 'anima',
     accent: '#8b7bff',
     links: [{ label: 'anima-app.net', href: 'https://anima-app.net' }],

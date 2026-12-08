@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import Btn from '@/components/Btn';
 import { site } from '@/data/site';
 import { dict } from '@/i18n/dict';
@@ -16,13 +16,14 @@ export default function ContactForm() {
   const f = t.form;
   const [type, setType] = useState(0);
   const [status, setStatus] = useState<Status>('idle');
+  const started = useRef(0);
   const [error, setError] = useState('');
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
-    const payload = { ...data, type: types[type] };
+    const payload = { ...data, type: types[type], elapsed: started.current ? Date.now() - started.current : 99999 };
     setStatus('sending');
     setError('');
     try {
@@ -69,7 +70,13 @@ export default function ContactForm() {
     'glass-field w-full rounded-2xl px-4 py-3.5 text-base text-ink placeholder:text-muted/60 transition-[border-color,box-shadow] focus:outline-none';
 
   return (
-    <form onSubmit={onSubmit} className="glass rounded-[32px] p-6 md:p-10">
+    <form
+      onSubmit={onSubmit}
+      onFocus={() => {
+        if (!started.current) started.current = Date.now();
+      }}
+      className="glass rounded-[32px] p-6 md:p-10"
+    >
       <fieldset>
         <legend className="mb-3 text-sm text-muted">{f.need}</legend>
         <div className="flex flex-wrap gap-2">

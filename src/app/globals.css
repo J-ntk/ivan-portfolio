@@ -23,6 +23,7 @@
   --g-shadow: 0 12px 34px rgb(0 0 0 / 0.4);
   --g-spec: rgb(255 255 255 / 0.2);
   --g-track: rgb(0 0 0 / 0.28);
+  --g-bar: rgb(10 12 18 / 0.55);
 }
 
 html[data-theme='light'] {
@@ -45,6 +46,7 @@ html[data-theme='light'] {
   --g-inner: rgb(255 255 255 / 0.35);
   --g-fringe: 1;
   --g-track: rgb(10 13 20 / 0.07);
+  --g-bar: rgb(250 251 254 / 0.6);
   --g-shadow: 0 12px 32px rgb(20 30 60 / 0.12);
   --g-spec: rgb(255 255 255 / 0.9);
 }
@@ -217,11 +219,12 @@ select:focus-visible {
 }
 /* clearer bar glass for the menu: less frost, real lens on the rims */
 .glass-bar {
-  -webkit-backdrop-filter: blur(10px) saturate(200%) brightness(1.08);
-  backdrop-filter: blur(10px) saturate(200%) brightness(1.08);
+  background: linear-gradient(160deg, var(--g-top) 0%, var(--g-bar) 45%, var(--g-bot) 100%), var(--g-bar);
+  -webkit-backdrop-filter: blur(20px) saturate(200%) brightness(1.04);
+  backdrop-filter: blur(20px) saturate(200%) brightness(1.04);
 }
 .refract .glass-bar {
-  backdrop-filter: url(#lens-bar) blur(7px) saturate(200%) brightness(1.08);
+  backdrop-filter: url(#lens-bar) blur(18px) saturate(200%) brightness(1.04);
 }
 /* a clear lens: toggle knobs, the active menu pill, selected chips */
 .lens {
@@ -238,6 +241,10 @@ select:focus-visible {
 }
 .refract .lens {
   backdrop-filter: url(#lens) blur(0.5px) saturate(170%) brightness(1.12);
+}
+/* knobs that sit over text bend it only gently, so words stay readable */
+.refract .lens-soft {
+  backdrop-filter: url(#lens-text) saturate(150%) brightness(1.1);
 }
 html[data-theme='light'] .lens {
   background: linear-gradient(160deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.3) 50%, rgb(255 255 255 / 0.55));

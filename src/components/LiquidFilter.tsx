@@ -35,6 +35,7 @@ export default function LiquidFilter() {
         <Lens id="lens" scale={0.12} />
         <Lens id="lens-bar" scale={0.5} href={barMap} />
         <Lens id="lens-soft" scale={0.04} />
+        <Lens id="lens-text" scale={0.035} />
       </defs>
     </svg>
   );
