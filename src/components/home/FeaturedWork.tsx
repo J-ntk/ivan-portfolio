@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import ProjectCover from '@/components/ProjectCover';
 import { projects } from '@/data/projects';
+import { useT } from '@/i18n/prefs';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -14,6 +15,7 @@ const featured = projects.filter((p) => p.featured);
 
 /** On wide screens the featured projects slide sideways while the section is pinned. */
 export default function FeaturedWork() {
+  const t = useT();
   const section = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -60,11 +62,11 @@ export default function FeaturedWork() {
     <section ref={section} className="relative overflow-hidden py-20 min-[900px]:flex min-[900px]:h-[100svh] min-[900px]:flex-col min-[900px]:justify-center min-[900px]:py-0">
       <div className="container-x mb-10 flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="mb-3 text-sm text-accent-2">Selected work</p>
-          <h2 className="font-display text-[clamp(36px,5vw,64px)] font-semibold leading-[1.02]">Products I’ve built</h2>
+          <p className="mb-3 text-sm text-accent-2">{t.work.label}</p>
+          <h2 className="font-display text-[clamp(36px,5vw,64px)] font-semibold leading-[1.02]">{t.work.title}</h2>
         </div>
         <Link href="/projects" className="inline-flex min-h-11 items-center gap-2 text-muted transition-colors hover:text-ink">
-          All {projects.length} projects <span aria-hidden>→</span>
+          {t.work.all(projects.length)} <span aria-hidden>→</span>
         </Link>
       </div>
 
@@ -72,7 +74,9 @@ export default function FeaturedWork() {
         ref={track}
         className="flex flex-col gap-6 px-[max(20px,4vw)] min-[900px]:w-max min-[900px]:flex-row min-[900px]:gap-8"
       >
-        {featured.map((p, i) => (
+        {featured.map((p, i) => {
+          const tx = t.projects[p.slug] ?? p;
+          return (
           <article
             key={p.slug}
             className="glass group relative flex shrink-0 flex-col overflow-hidden rounded-[32px] min-[900px]:h-[62svh] min-[900px]:w-[min(66vw,980px)] min-[900px]:flex-row"
@@ -82,7 +86,7 @@ export default function FeaturedWork() {
             </div>
             <div className="flex flex-1 flex-col p-6 md:p-8">
               <div className="flex items-center justify-between gap-3 text-sm text-muted">
-                <span>{p.category}</span>
+                <span>{t.categories[p.category as keyof typeof t.categories] ?? p.category}</span>
                 <span className="font-mono">
                   {String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}
                 </span>
@@ -90,9 +94,9 @@ export default function FeaturedWork() {
               <h3 className="mt-5 font-display text-4xl font-semibold" style={{ color: p.accent }}>
                 {p.name}
               </h3>
-              <p className="mt-3 text-muted">{p.summary}</p>
+              <p className="mt-3 text-muted">{tx.summary}</p>
               <ul className="mt-5 space-y-2 text-[15px]">
-                {p.highlights.map((h) => (
+                {tx.highlights.map((h) => (
                   <li key={h} className="flex gap-3">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: p.accent }} />
                     {h}
@@ -100,15 +104,16 @@ export default function FeaturedWork() {
                 ))}
               </ul>
               <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                {p.tech.map((t) => (
-                  <span key={t} className="rounded-full border border-line-2 px-3 py-1 text-xs text-ink/80">
-                    {t}
+                {p.tech.map((x) => (
+                  <span key={x} className="rounded-full border border-line-2 px-3 py-1 text-xs text-ink/80">
+                    {x}
                   </span>
                 ))}
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       <div className="container-x mt-10 hidden min-[900px]:block">

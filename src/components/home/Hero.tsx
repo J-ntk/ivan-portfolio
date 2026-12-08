@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import Btn from '@/components/Btn';
 import DotGrid from '@/components/bits/DotGrid';
 import Magnet from '@/components/bits/Magnet';
 import RotatingText from '@/components/bits/RotatingText';
@@ -8,16 +8,19 @@ import ShinyText from '@/components/bits/ShinyText';
 import SplitText from '@/components/bits/SplitText';
 import { projects } from '@/data/projects';
 import { site } from '@/data/site';
+import { usePrefs } from '@/i18n/prefs';
 
 export default function Hero() {
   const shipped = projects.length;
+  const { t, lang, theme } = usePrefs();
+  const h = t.hero;
   return (
     <section className="relative isolate overflow-hidden">
       <div className="absolute inset-0 -z-10 opacity-70">
         <DotGrid
           dotSize={3}
           gap={26}
-          baseColor="#1f2533"
+          baseColor={theme === 'light' ? '#d3d9e6' : '#1f2533'}
           activeColor="#3d7bff"
           proximity={140}
           shockRadius={220}
@@ -33,11 +36,16 @@ export default function Hero() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-ok opacity-60" />
             <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-ok" />
           </span>
-          <ShinyText text="Taking new client projects" color="#aab2c3" shineColor="#ffffff" speed={3} />
+          <ShinyText
+            text={h.available}
+            color={theme === 'light' ? '#586174' : '#aab2c3'}
+            shineColor={theme === 'light' ? '#0a0d14' : '#ffffff'}
+            speed={3}
+          />
         </div>
 
         <h1 className="sr-only">
-          {site.name}, {site.role}
+          {site.name}, {t.role}
         </h1>
         <SplitText
           text={site.name}
@@ -55,50 +63,40 @@ export default function Hero() {
         <div className="mt-8 grid gap-10 md:mt-12 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-end">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[clamp(22px,3vw,36px)] font-medium leading-tight">
-              <span className="text-muted">I build</span>
+              <span className="text-muted">{h.iBuild}</span>
               <RotatingText
-                texts={['websites', 'web apps', 'mobile apps', 'automations']}
+                key={lang}
+                texts={h.words}
                 mainClassName="rounded-xl bg-accent px-3 py-1 text-white overflow-hidden"
                 staggerFrom="last"
                 staggerDuration={0.025}
                 rotationInterval={2400}
                 effect="slide"
               />
-              <span className="text-muted">for businesses.</span>
+              <span className="text-muted">{h.forBiz}</span>
             </div>
-            <p className="mt-6 max-w-xl text-lg text-muted">
-              {site.role} based in {site.location}. I design, build and launch fast, animated products, from client
-              websites to Next.js platforms and React Native apps.
-            </p>
+            <p className="mt-6 max-w-xl text-lg text-muted">{h.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Magnet padding={60} magnetStrength={3}>
-                <Link
-                  href="/projects"
-                  className="glass glass-light press inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium"
-                >
-                  View projects <span aria-hidden>→</span>
-                </Link>
+                <Btn href="/projects">{h.viewProjects}</Btn>
               </Magnet>
               <Magnet padding={60} magnetStrength={3}>
-                <Link
-                  href="/contact"
-                  className="glass press inline-flex min-h-12 items-center rounded-full px-6 font-medium"
-                >
-                  Get in contact
-                </Link>
+                <Btn href="/contact" variant="glass">
+                  {h.contact}
+                </Btn>
               </Magnet>
             </div>
           </div>
 
           <dl className="glass grid grid-cols-3 overflow-hidden rounded-3xl">
             {[
-              [String(shipped), 'projects shown'],
-              [site.location, 'based in'],
-              ['Next.js', 'main stack'],
+              [String(shipped), h.stats[0]],
+              [t.location, h.stats[1]],
+              ['Next.js', h.stats[2]],
             ].map(([v, l]) => (
-              <div key={l} className="flex flex-col-reverse border-r border-white/10 p-4 last:border-r-0 sm:p-5">
+              <div key={l} className="flex flex-col-reverse border-r border-[var(--g-border)] p-4 last:border-r-0 sm:p-5">
                 <dt className="mt-1 text-xs text-muted sm:text-sm">{l}</dt>
-                <dd className="font-display text-xl font-semibold sm:text-3xl">{v}</dd>
+                <dd className="font-display text-xl font-semibold sm:text-3xl md:text-2xl xl:text-3xl">{v}</dd>
               </div>
             ))}
           </dl>

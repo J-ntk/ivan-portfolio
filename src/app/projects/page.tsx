@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import SplitText from '@/components/bits/SplitText';
-import ProjectGrid from '@/components/projects/ProjectGrid';
-import { projects } from '@/data/projects';
+import ProjectsView from '@/components/projects/ProjectsView';
 
 export const metadata: Metadata = {
   title: 'Projects',
@@ -10,46 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
-  return (
-    <>
-      <section className="grid-bg border-b border-line">
-        <div className="container-x pb-16 pt-40 md:pb-20 md:pt-48">
-          <p className="mb-4 text-sm text-accent-2">Projects</p>
-          <h1>
-            <SplitText
-              text="Work that ships."
-              tag="span"
-              className="font-display text-[clamp(52px,10vw,148px)] font-bold leading-[0.92]"
-              textAlign="left"
-              splitType="chars"
-              delay={30}
-              trigger="load"
-              mask
-            />
-          </h1>
-          <p className="mt-8 max-w-2xl text-lg text-muted">
-            {projects.length} projects across client websites, web apps, mobile apps and automation. Some are private
-            client work, so they’re shown without code.
-          </p>
-        </div>
-      </section>
-
-      <section className="container-x py-16 md:py-20">
-        <ProjectGrid />
-      </section>
-
-      <section className="container-x pb-24">
-        <div className="glass rounded-[32px] p-6 md:p-10" data-reveal>
-          <h2 className="font-display text-2xl font-semibold">Have a project in mind?</h2>
-          <p className="mt-2 text-muted">Tell me what you want to build and I’ll come back with ideas and a plan.</p>
-          <Link
-            href="/contact"
-            className="glass glass-light press mt-8 inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium"
-          >
-            Start your project <span aria-hidden>→</span>
-          </Link>
-        </div>
-      </section>
-    </>
-  );
+  return <ProjectsView />;
 }

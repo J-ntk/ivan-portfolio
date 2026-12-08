@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from '@/i18n/prefs';
 
 export default function CopyEmail({ email }: { email: string }) {
+  const t = useT();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -18,7 +20,7 @@ export default function CopyEmail({ email }: { email: string }) {
       }}
       className="glass press min-h-11 rounded-full px-4 text-sm text-muted hover:text-ink"
     >
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? t.contact.copied : t.contact.copy}
     </button>
   );
 }

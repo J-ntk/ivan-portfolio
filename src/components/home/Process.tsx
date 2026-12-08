@@ -4,11 +4,12 @@ import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useRef } from 'react';
-import { process } from '@/data/site';
+import { useT } from '@/i18n/prefs';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export default function Process() {
+  const t = useT();
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -26,7 +27,7 @@ export default function Process() {
       gsap.utils.toArray<HTMLElement>('[data-step]').forEach((el) => {
         gsap.fromTo(
           el.querySelector('[data-dot]'),
-          { backgroundColor: '#1d212b' },
+          { backgroundColor: 'var(--line)' },
           { backgroundColor: '#3d7bff', scrollTrigger: { trigger: el, start: 'top 65%', toggleActions: 'play none none reverse' } },
         );
       });
@@ -38,17 +39,17 @@ export default function Process() {
     <section ref={root} className="border-t border-line">
       <div className="container-x py-24 md:py-32">
         <h2 className="font-display text-[clamp(36px,5vw,64px)] font-semibold leading-[1.02]" data-reveal>
-          How we work together
+          {t.process.title}
         </h2>
         <div className="relative mt-14">
           <div className="absolute left-0 right-0 top-[7px] hidden h-px bg-line md:block">
             <div data-line className="h-full origin-left bg-accent" />
           </div>
           <ol className="grid gap-10 md:grid-cols-4 md:gap-8">
-            {process.map((p, i) => (
-              <li key={p.title} data-step className="relative">
+            {t.process.items.map((p, i) => (
+              <li key={i} data-step className="relative">
                 <span data-dot className="block h-[15px] w-[15px] rounded-full border-4 border-bg bg-line" />
-                <p className="mt-6 font-mono text-sm text-muted">Step {i + 1}</p>
+                <p className="mt-6 font-mono text-sm text-muted">{t.process.step} {i + 1}</p>
                 <h3 className="mt-1 font-display text-2xl font-semibold">{p.title}</h3>
                 <p className="mt-2 text-muted">{p.text}</p>
               </li>

@@ -6,10 +6,13 @@ import { useRef, useState } from 'react';
 import SpotlightCard from '@/components/bits/SpotlightCard';
 import ProjectCover from '@/components/ProjectCover';
 import { categories, projects, type Category } from '@/data/projects';
+import { useT } from '@/i18n/prefs';
 
 gsap.registerPlugin(useGSAP);
 
 export default function ProjectGrid() {
+  const t = useT();
+  const cat = (c: string) => t.categories[c as keyof typeof t.categories] ?? c;
   const [filter, setFilter] = useState<'All' | Category>('All');
   const grid = useRef<HTMLDivElement>(null);
   const shown = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
@@ -30,7 +33,7 @@ export default function ProjectGrid() {
 
   return (
     <>
-      <div className="glass mb-10 inline-flex max-w-full flex-wrap gap-1 rounded-[28px] p-1.5" role="group" aria-label="Filter projects">
+      <div className="glass mb-10 inline-flex max-w-full flex-wrap gap-1 rounded-[28px] p-1.5" role="group" aria-label={t.projectsPage.filter}>
         {categories
           .filter((c) => count(c) > 0)
           .map((c) => (
@@ -40,33 +43,35 @@ export default function ProjectGrid() {
               aria-pressed={filter === c}
               onClick={() => setFilter(c)}
               className={`press min-h-11 rounded-full border px-4 text-[15px] ${
-                filter === c ? 'glass glass-light' : 'border-transparent text-muted hover:text-ink'
+                filter === c ? 'lens chip-on' : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              {c} <span className="ml-1 opacity-60">{count(c)}</span>
+              {cat(c)} <span className="ml-1 opacity-60">{count(c)}</span>
             </button>
           ))}
       </div>
 
       <div ref={grid} className="grid gap-6 md:grid-cols-2">
-        {shown.map((p) => (
+        {shown.map((p) => {
+          const tx = t.projects[p.slug] ?? p;
+          return (
           <div key={p.slug} data-card>
-            <SpotlightCard className="glass group h-full overflow-hidden rounded-[32px]" spotlightColor={`${p.accent}33`} style={{ '--spotlight-card-surface': 'rgb(255 255 255 / 0.035)', '--spotlight-card-shadow': 'inset 0 1px 0 rgb(255 255 255 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35)' } as React.CSSProperties}>
+            <SpotlightCard className="glass group h-full overflow-hidden rounded-[32px]" spotlightColor={`${p.accent}33`} style={{ '--spotlight-card-surface': 'transparent', '--spotlight-card-shadow': 'var(--glass-shadow)' } as React.CSSProperties}>
               <div className="relative z-10 flex h-full flex-col">
                 <div className="relative aspect-[16/10] overflow-hidden border-b border-line">
                   <ProjectCover project={p} />
                 </div>
                 <div className="flex flex-1 flex-col p-6 md:p-8">
                   <div className="flex items-center justify-between gap-3 text-sm text-muted">
-                    <span>{p.category}</span>
+                    <span>{cat(p.category)}</span>
                     <span>{p.year}</span>
                   </div>
                   <h2 className="mt-3 font-display text-3xl font-semibold">{p.name}</h2>
-                  <p className="mt-3 text-muted">{p.summary}</p>
+                  <p className="mt-3 text-muted">{tx.summary}</p>
                   <div className="mt-5 flex flex-wrap gap-2">
-                    {p.tech.map((t) => (
-                      <span key={t} className="rounded-full border border-line-2 px-3 py-1 text-xs text-ink/80">
-                        {t}
+                    {p.tech.map((x) => (
+                      <span key={x} className="rounded-full border border-line-2 px-3 py-1 text-xs text-ink/80">
+                        {x}
                       </span>
                     ))}
                   </div>
@@ -80,12 +85,12 @@ export default function ProjectGrid() {
                         className="inline-flex min-h-11 items-center gap-1.5 font-medium transition-colors hover:text-accent-2"
                         style={{ color: p.accent === '#f2f2f2' ? undefined : p.accent }}
                       >
-                        {l.label} <span aria-hidden>↗</span>
+                        {l.label === 'Source on GitHub' ? t.projectsPage.source : l.label} <span aria-hidden>↗</span>
                       </a>
                     ))}
                     {p.privateNote && (
                       <span className="inline-flex min-h-11 items-center gap-2 text-sm text-muted">
-                        <span className="h-1.5 w-1.5 rounded-full bg-muted" /> {p.privateNote}, details on request
+                        <span className="h-1.5 w-1.5 rounded-full bg-muted" /> {t.projectsPage.private}
                       </span>
                     )}
                   </div>
@@ -93,7 +98,8 @@ export default function ProjectGrid() {
               </div>
             </SpotlightCard>
           </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );

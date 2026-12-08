@@ -1,19 +1,26 @@
+'use client';
+
 import Link from 'next/link';
-import { nav, site } from '@/data/site';
+import { site } from '@/data/site';
+import { useT } from '@/i18n/prefs';
 import Year from './Year';
 
 export default function Footer() {
+  const t = useT();
+  const nav = [
+    { href: '/', label: t.nav.home },
+    { href: '/projects', label: t.nav.projects },
+    { href: '/contact', label: t.nav.contact },
+  ];
   return (
     <footer className="border-t border-line">
       <div className="container-x grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="font-display text-2xl font-semibold">{site.name}</p>
-          <p className="mt-3 max-w-sm text-muted">
-            {site.role} in {site.location}. Websites, web apps, mobile apps and automation for businesses.
-          </p>
+          <p className="mt-3 max-w-sm text-muted">{t.footer.tagline}</p>
         </div>
         <div>
-          <p className="mb-3 text-sm text-muted">Pages</p>
+          <p className="mb-3 text-sm text-muted">{t.footer.pages}</p>
           <ul className="space-y-2">
             {nav.map((n) => (
               <li key={n.href}>
@@ -25,7 +32,7 @@ export default function Footer() {
           </ul>
         </div>
         <div>
-          <p className="mb-3 text-sm text-muted">Contact</p>
+          <p className="mb-3 text-sm text-muted">{t.footer.contact}</p>
           <ul className="space-y-2">
             <li>
               <a className="break-all hover:text-accent-2" href={`mailto:${site.email}`}>
@@ -54,7 +61,7 @@ export default function Footer() {
         <span>
           © <Year /> {site.name}
         </span>
-        <span>Built with Next.js, GSAP and Lenis</span>
+        <span>{t.footer.built}</span>
       </div>
     </footer>
   );
