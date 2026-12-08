@@ -80,6 +80,8 @@ function build(kind: Project['cover'], el: HTMLElement): gsap.core.Timeline | nu
       return easyway(el);
     case 'karas':
       return karas(el);
+    case 'catalyst':
+      return catalyst(el);
     case 'msgr':
       return imageDrift(el);
     default:
@@ -196,6 +198,33 @@ function easyway(el: HTMLElement) {
     .to(q(el, '[data-log]'), { opacity: 1, x: 0, duration: 0.3, stagger: 0.2 }, '<')
     .to({}, { duration: 1.3 })
     .to(boxes, { opacity: 0, duration: 0.3 });
+  return tl;
+}
+
+// party night: lasers sweep, the floor pulses, tables get booked one by one
+function catalyst(el: HTMLElement) {
+  gsap.to(q(el, '[data-laser]'), {
+    rotation: (i) => (i % 2 ? -28 : 28),
+    svgOrigin: (i: number) => (i % 2 ? '800 0' : '0 0'),
+    duration: 2.2,
+    repeat: -1,
+    yoyo: true,
+    ease: 'sine.inOut',
+    stagger: 0.3,
+  });
+  gsap.to(q(el, '[data-floor]'), { opacity: 0.55, duration: 0.25, repeat: -1, yoyo: true, ease: 'steps(1)' });
+  const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+  const tables = q(el, '[data-table]');
+  const toast = q(el, '[data-toast]');
+  const label = el.querySelector('[data-toast-text]');
+  tl.set(tables, { attr: { fill: '#1a1a1a' } }).set(toast, { opacity: 0, y: 12 });
+  [2, 5, 0, 6, 3].forEach((t) => {
+    tl.to(tables[t], { attr: { fill: '#ff2a2a' }, duration: 0.25 }, '+=0.55')
+      .to(tables[t], { scale: 1.25, transformOrigin: '50% 50%', duration: 0.15, yoyo: true, repeat: 1 }, '<')
+      .call(() => label && (label.textContent = `Table ${t + 1} booked via Telegram`))
+      .to(toast, { opacity: 1, y: 0, duration: 0.3 }, '<');
+  });
+  tl.to({}, { duration: 1.2 }).to(toast, { opacity: 0, duration: 0.3 });
   return tl;
 }
 
@@ -534,6 +563,55 @@ function Art({ kind, accent }: { kind: Project['cover']; accent: string }) {
               </text>
             </g>
           ))}
+        </>
+      );
+    }
+    case 'catalyst': {
+      const tables = [
+        [470, 372], [520, 372], [570, 372], [620, 372],
+        [470, 432], [520, 432], [570, 432],
+      ];
+      return (
+        <>
+          <rect width="800" height="500" fill="#050505" />
+          {[0, 1, 2, 3].map((i) => (
+            <path
+              key={i}
+              data-laser
+              d={i % 2 ? `M800 0 L${260 - i * 40} 520 L${300 - i * 40} 520z` : `M0 0 L${500 + i * 40} 520 L${540 + i * 40} 520z`}
+              fill="#ff2a2a"
+              opacity=".12"
+            />
+          ))}
+          <image href="/projects/catalyst-logo.webp" x="170" y="20" width="460" height="257" preserveAspectRatio="xMidYMid meet" />
+          {/* club floor plan */}
+          <rect x="60" y="320" width="680" height="160" rx="14" fill="#0e0e0e" stroke="#2a2a2a" />
+          <rect data-floor x="90" y="345" width="200" height="110" rx="10" fill="#ff2a2a" opacity=".25" />
+          <text x="190" y="406" textAnchor="middle" fill="#fff" fontSize="14" fontFamily="var(--font-geist-mono)">
+            DANCE FLOOR
+          </text>
+          <rect x="310" y="345" width="110" height="40" rx="8" fill="#1f1f1f" stroke="#ff2a2a" />
+          <text x="365" y="370" textAnchor="middle" fill="#ff8080" fontSize="13" fontFamily="var(--font-geist-mono)">
+            DJ
+          </text>
+          <rect x="310" y="400" width="110" height="55" rx="8" fill="#1f1f1f" />
+          <text x="365" y="432" textAnchor="middle" fill="#999" fontSize="13" fontFamily="var(--font-geist-mono)">
+            BAR
+          </text>
+          {tables.map(([x, y], i) => (
+            <g key={i}>
+              <circle data-table cx={x} cy={y} r="18" fill="#1a1a1a" stroke="#ff2a2a" strokeWidth="2" />
+              <text x={x} y={y + 5} textAnchor="middle" fill="#fff" fontSize="13" fontWeight="700">
+                {i + 1}
+              </text>
+            </g>
+          ))}
+          <g data-toast opacity="0">
+            <rect x="490" y="290" width="240" height="36" rx="18" fill="#1a0505" stroke="#ff2a2a" />
+            <text data-toast-text x="610" y="313" textAnchor="middle" fill="#ffd0d0" fontSize="13">
+              Table booked via Telegram
+            </text>
+          </g>
         </>
       );
     }

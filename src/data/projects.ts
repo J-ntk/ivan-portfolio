@@ -6,7 +6,8 @@ export type CoverKind =
   | 'clipforge'
   | 'easyway'
   | 'msgr'
-  | 'karas';
+  | 'karas'
+  | 'catalyst';
 
 
 export interface Project {
@@ -120,6 +121,23 @@ export const projects: Project[] = [
     accent: '#d9b66c',
     image: '/projects/msgr.jpg',
     links: [{ label: 'mystudygr.com', href: 'https://mystudygr.com' }],
+  },
+  {
+    slug: 'catalyst',
+    name: 'Catalyst',
+    year: '2026',
+    category: 'Website',
+    summary:
+      'A website and admin panel for a party brand: upcoming parties, aftermovies, a photo gallery and live table maps, with bookings sent straight to Telegram or Instagram.',
+    highlights: [
+      'Live club table maps: guests pick a free table',
+      'Admin for parties, videos, photos, music and texts',
+      'English, Ukrainian and Russian versions',
+    ],
+    tech: ['Next.js', 'Supabase', 'Admin panel', 'i18n'],
+    cover: 'catalyst',
+    accent: '#ff2a2a',
+    links: [],
   },
   {
     slug: 'karas',
