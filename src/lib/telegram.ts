@@ -6,7 +6,7 @@ export const tgEscape = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;
 
 export async function sendTelegram(html: string, extra: Record<string, unknown> = {}) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
   if (!token || !chatId) return null;
   const res = await fetch(`${process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org'}/bot${token}/sendMessage`, {
     method: 'POST',

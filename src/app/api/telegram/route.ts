@@ -2,6 +2,15 @@ import { addMessage, linkTelegram, tgKey, webhookSecret } from '@/lib/chat';
 import { redis, redisReady } from '@/lib/redis';
 import { sendTelegram } from '@/lib/telegram';
 
+async function replyTo(chatId: number, text: string) {
+  const base = process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org';
+  await fetch(`${base}/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: chatId, text }),
+  }).catch(() => null);
+}
+
 type Update = {
   message?: {
     message_id: number;
@@ -21,8 +30,21 @@ export async function POST(request: Request) {
   }
   const update = (await request.json().catch(() => ({}))) as Update;
   const msg = update.message;
-  // only Ivan's own chat with the bot counts
-  if (!msg || String(msg.chat.id) !== String(process.env.TELEGRAM_CHAT_ID) || !redisReady()) {
+  if (!msg) return Response.json({ ok: true });
+
+  // only Ivan's own chat with the bot counts; anyone else gets their chat ID, which
+  // also helps if TELEGRAM_CHAT_ID was set to the wrong number
+  if (String(msg.chat.id) !== String(process.env.TELEGRAM_CHAT_ID ?? '').trim()) {
+    await replyTo(
+      msg.chat.id,
+      `This bot is private. Your chat ID is ${msg.chat.id}. If you own this website, put that number in TELEGRAM_CHAT_ID in Vercel and redeploy.`,
+    );
+    return Response.json({ ok: true });
+  }
+  if (!redisReady()) {
+    await sendTelegram(
+      '⚠️ Telegram is connected, but the chat database is missing. Add the Upstash keys in Vercel and redeploy.',
+    );
     return Response.json({ ok: true });
   }
 
@@ -37,7 +59,9 @@ export async function POST(request: Request) {
 
   const [chatId] = await redis<string | null>(['GET', tgKey(msg.reply_to_message.message_id)]);
   if (!chatId) {
-    await sendTelegram('⚠️ I couldn’t match this reply to a website chat. Contact-form messages can’t be answered here: reply by email instead.');
+    await sendTelegram(
+      '⚠️ I couldn’t match this reply to a website chat. Contact-form messages can’t be answered here: reply by email instead.',
+    );
     return Response.json({ ok: true });
   }
   if (!msg.text) {

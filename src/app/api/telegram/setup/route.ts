@@ -2,22 +2,55 @@ import { webhookSecret } from '@/lib/chat';
 
 /**
  * Open /api/telegram/setup once after deploying: it tells Telegram to send your bot's
- * messages to this site, so your replies reach the website chat. Safe to open again.
+ * messages to this site (so your replies reach the website chat), then sends you a test
+ * message to prove the bot can reach you. Safe to open again.
  */
 export async function GET(request: Request) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  if (!token) return new Response('Add TELEGRAM_BOT_TOKEN in Vercel first, then redeploy.', { status: 503 });
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  const text = (lines: string[], status = 200) =>
+    new Response(lines.join('\n'), { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  if (!token)
+    return text(['TELEGRAM_BOT_TOKEN is missing in Vercel. Add it, redeploy, then open this page again.'], 503);
+
+  const base = process.env.TELEGRAM_API_BASE ?? 'https://api.telegram.org';
   const origin = new URL(request.url).origin;
-  const res = await fetch(`https://api.telegram.org/bot${token}/setWebhook`, {
+  const hook = await fetch(`${base}/bot${token}/setWebhook`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url: `${origin}/api/telegram`, secret_token: webhookSecret(), allowed_updates: ['message'] }),
-  });
-  const json = (await res.json().catch(() => ({}))) as { ok?: boolean; description?: string };
-  return new Response(
-    json.ok
-      ? `Done. Telegram will now deliver your replies to ${origin}. You can close this page.`
-      : `Telegram said: ${json.description ?? 'unknown error'}`,
-    { status: json.ok ? 200 : 502, headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
-  );
+    body: JSON.stringify({
+      url: `${origin}/api/telegram`,
+      secret_token: webhookSecret(),
+      allowed_updates: ['message'],
+    }),
+  })
+    .then((r) => r.json())
+    .catch(() => null);
+  if (!hook?.ok) return text([`Telegram refused the bot token: ${hook?.description ?? 'no answer'}`], 502);
+
+  const lines = [`1. Done: Telegram now delivers your replies to ${origin}`];
+  if (!chatId) {
+    lines.push('2. TELEGRAM_CHAT_ID is missing in Vercel. Message your bot, it will tell you your chat ID.');
+    return text(lines, 503);
+  }
+  const test = await fetch(`${base}/bot${token}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text: '✅ Your website is connected. Contact form and chat messages will arrive here.',
+    }),
+  })
+    .then((r) => r.json())
+    .catch(() => null);
+  if (test?.ok) {
+    lines.push('2. Done: a test message was sent to your Telegram. Check your bot chat.');
+  } else {
+    lines.push(
+      `2. The bot could not message you: ${test?.description ?? 'no answer'}.`,
+      '   Open your bot in Telegram and press Start, then reload this page.',
+      '   If it still fails, send the bot any message: it will reply with your correct chat ID for TELEGRAM_CHAT_ID.',
+    );
+  }
+  return text(lines, test?.ok ? 200 : 502);
 }
