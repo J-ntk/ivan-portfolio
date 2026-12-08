@@ -152,10 +152,5 @@ export const projects: Project[] = [
   },
 ];
 
-export const moreSites = [
-  { name: 'KP Accounting Solutions', href: 'https://kpaccountingsolutionis.framer.website' },
-  { name: 'Konstantinos Polimeros', href: 'https://konstantinospolimeros.framer.website' },
-  { name: 'GP Portfolio', href: 'https://gpportofolio.framer.website' },
-];
 
 export const categories: ('All' | Category)[] = ['All', 'Web app', 'Mobile app', 'Website', 'Automation', 'Platform'];
