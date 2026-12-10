@@ -248,7 +248,11 @@ select:focus-visible {
 .refract .lens {
   backdrop-filter: url(#lens) blur(0.5px) saturate(170%) brightness(1.12);
 }
-/* knobs that sit over text bend it only gently, so words stay readable */
+/* knobs that sit over text (the active menu pill) never blur it, so words stay sharp */
+.lens-soft {
+  -webkit-backdrop-filter: saturate(150%) brightness(1.1);
+  backdrop-filter: saturate(150%) brightness(1.1);
+}
 .refract .lens-soft {
   backdrop-filter: url(#lens-text) saturate(150%) brightness(1.1);
 }
@@ -319,9 +323,11 @@ html[data-theme='light'] .chip-on {
     -webkit-backdrop-filter: blur(14px) saturate(180%);
     backdrop-filter: blur(14px) saturate(180%);
   }
-  .refract .lens,
-  .refract .lens-soft {
+  .refract .lens {
     backdrop-filter: blur(1px) saturate(160%) brightness(1.12);
+  }
+  .refract .lens-soft {
+    backdrop-filter: saturate(150%) brightness(1.1);
   }
   .glass-field {
     -webkit-backdrop-filter: blur(8px);
